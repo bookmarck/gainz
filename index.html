@@ -1,0 +1,1930 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>GAINZ</title>
+<!-- the page may only talk to itself and to GitHub, where the private backup lives -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://api.github.com; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="GAINZ: krachttraining per set loggen, met records, weekvolume en InBody. Werkt offline; je data blijft op je telefoon.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/favicon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="GAINZ">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#EDEFF2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1216" media="(prefers-color-scheme: dark)">
+<style>
+/* fonts ship with the app (SIL Open Font License), so it looks the same offline */
+@font-face{font-family:"Oswald";font-weight:400;font-display:swap;src:url(fonts/oswald-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Oswald";font-weight:500;font-display:swap;src:url(fonts/oswald-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Oswald";font-weight:600;font-display:swap;src:url(fonts/oswald-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Sans";font-weight:400;font-display:swap;src:url(fonts/ibm-plex-sans-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Sans";font-weight:500;font-display:swap;src:url(fonts/ibm-plex-sans-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Sans";font-weight:600;font-display:swap;src:url(fonts/ibm-plex-sans-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Mono";font-weight:400;font-display:swap;src:url(fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Mono";font-weight:500;font-display:swap;src:url(fonts/ibm-plex-mono-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Mono";font-weight:600;font-display:swap;src:url(fonts/ibm-plex-mono-latin-600-normal.woff2) format("woff2")}
+:root{
+  --bg:#EDEFF2; --surface:#FFFFFF; --surface2:#F5F7F8;
+  --ink:#161A1E; --ink2:#59626D; --ink3:#8C949E;
+  --line:#DBE0E5; --line2:#EAEDF0;
+  --accent:#A25F0C; --accent2:#C87C1A; --accent-soft:#F7EBD8; --accent-rgb:162,95,12;
+  --good:#2C7355;
+  --done-bg:#E7F2EA; --done-line:#BFDCC9; --done-ink:#2C7355; --done-strong:#2C7355; --done-on:#F2F8F4;
+  --shadow:0 1px 2px rgba(16,20,26,.06),0 6px 16px rgba(16,20,26,.05);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0F1216; --surface:#181C21; --surface2:#20252B;
+    --ink:#ECEFF2; --ink2:#A0A9B3; --ink3:#6D7681;
+    --line:#2A3138; --line2:#232930;
+    --accent:#E0A046; --accent2:#F0B667; --accent-soft:#33270F; --accent-rgb:224,160,70;
+    --good:#5FBE94;
+    --done-bg:#16281F; --done-line:#2B4A38; --done-ink:#78CBA3; --done-strong:#2F7D5B; --done-on:#EAF6F0;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 20px rgba(0,0,0,.32);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0F1216; --surface:#181C21; --surface2:#20252B;
+  --ink:#ECEFF2; --ink2:#A0A9B3; --ink3:#6D7681;
+  --line:#2A3138; --line2:#232930;
+  --accent:#E0A046; --accent2:#F0B667; --accent-soft:#33270F; --accent-rgb:224,160,70;
+  --good:#5FBE94;
+  --done-bg:#16281F; --done-line:#2B4A38; --done-ink:#78CBA3; --done-strong:#2F7D5B; --done-on:#EAF6F0;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 20px rgba(0,0,0,.32);
+}
+html{background:var(--bg)}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-size:15px;line-height:1.45;-webkit-text-size-adjust:100%;
+  padding-bottom:calc(64px + env(safe-area-inset-bottom));
+}
+.num{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums}
+h1,h2,h3{font-family:Oswald,"IBM Plex Sans",sans-serif;font-weight:500;margin:0;text-wrap:balance;letter-spacing:.01em}
+button{font:inherit;color:inherit;cursor:pointer}
+input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent2);outline-offset:2px;border-radius:6px}
+.wrap{max-width:600px;margin:0 auto;padding:0 14px}
+
+header.top{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.top-in{max-width:600px;margin:0 auto;padding:11px max(14px,env(safe-area-inset-right)) 11px max(14px,env(safe-area-inset-left));display:flex;align-items:center;gap:10px}
+.brand{font-family:Oswald,sans-serif;font-size:19px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand .dot{color:var(--accent)}
+.syncbtn{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:500;display:flex;align-items:center;gap:6px;white-space:nowrap;color:var(--ink2)}
+.syncbtn .pip{width:7px;height:7px;border-radius:50%;background:var(--good);flex:0 0 auto}
+.syncbtn.busy .pip{background:var(--accent2)}
+.syncbtn.warn{border-color:var(--accent);color:var(--accent)}
+.syncbtn.warn .pip{background:var(--accent)}
+.bkbar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--accent-soft);color:var(--accent);border-radius:12px;padding:10px 13px;margin-top:14px;font-size:13.5px}
+.bkbar button{background:var(--accent);color:#fff;border:0;border-radius:9px;padding:8px 12px;font-weight:600;font-size:13px;white-space:nowrap}
+.upd{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(78px + env(safe-area-inset-bottom));z-index:61;background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 10px 10px 14px;display:flex;align-items:center;gap:12px;font-size:14px;box-shadow:var(--shadow);max-width:92vw}
+.upd button{background:var(--accent);color:#fff;border:0;border-radius:9px;padding:8px 12px;font-weight:600;font-size:13px;white-space:nowrap}
+.welcome{padding:22px 0 30px}
+.welcome h1{font-size:30px;line-height:1.1;margin-bottom:8px}
+.welcome p{color:var(--ink2);margin:0 0 6px}
+.impcard{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--accent-soft);color:var(--ink)}
+.impcard .row2{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.impcard .row2 .btn{flex:1;margin:0;min-width:120px}
+
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);display:flex;justify-content:center}
+nav.tabs .inner{display:flex;width:100%;max-width:600px}
+nav.tabs button{flex:1;background:none;border:0;padding:9px 4px 10px;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--ink3);font-size:10.5px;font-weight:500;letter-spacing:.04em;text-transform:uppercase}
+nav.tabs button svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+nav.tabs button[aria-current="true"]{color:var(--accent)}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+.section-title{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);margin:22px 0 8px}
+
+.search{width:100%;padding:11px 14px;border-radius:11px;border:1px solid var(--line);background:var(--surface);margin-top:14px}
+.search::placeholder{color:var(--ink3)}
+.chips{display:flex;gap:7px;overflow-x:auto;padding:12px 14px 2px;margin:0 -14px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 13px;font-size:13px;font-weight:500;white-space:nowrap;color:var(--ink2)}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip.d1{background:var(--done-bg);border-color:var(--done-line);color:var(--done-ink)}
+.chip.d2{background:var(--done-strong);border-color:var(--done-strong);color:var(--done-on)}
+.chip .cnt{font-family:"IBM Plex Mono",monospace;font-size:11px;opacity:.75;margin-left:5px}
+
+.grp-head{display:flex;align-items:baseline;gap:9px;margin:22px 0 7px}
+.grp-head h2{font-size:20px;text-transform:uppercase;letter-spacing:.05em}
+.grp-head .rule{flex:1;height:1px;background:var(--line)}
+.sub-head{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);margin:14px 0 6px}
+.list{display:flex;flex-direction:column;overflow:hidden}
+.row{display:flex;align-items:center;gap:11px;padding:12px 14px;background:none;border:0;border-bottom:1px solid var(--line2);text-align:left;width:100%}
+.row:last-child{border-bottom:0}
+.row .nm{flex:1;min-width:0;font-weight:500}
+.row .nm small{display:block;color:var(--ink3);font-weight:400;font-size:12px;margin-top:1px}
+.row .pr{text-align:right;white-space:nowrap}
+.row .pr b{font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;font-weight:600;font-size:14.5px;color:var(--accent)}
+.row .pr small{display:block;color:var(--ink3);font-size:11.5px}
+.row .arw{color:var(--ink3);flex:0 0 auto}
+.row.done{background:var(--done-bg)}
+.row.done .nm{color:var(--done-ink)}
+
+/* recency: one hue, darkest at 1 day, gone after 10 */
+.rec{flex:0 0 auto;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:600;font-variant-numeric:tabular-nums;
+  color:var(--ink);border:1.5px solid transparent}
+.rec.today{background:var(--done-strong);color:var(--done-on);font-size:13px;border-color:var(--done-strong)}
+.rec.none{background:none}
+
+.back{display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:14px 0 4px;color:var(--ink2);font-size:14px;font-weight:500}
+.dt-head{margin:2px 0 4px}
+.dt-head h1{font-size:26px;line-height:1.15}
+.meta{color:var(--ink3);font-size:12.5px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:5px}
+.tag{border:1px solid var(--line);border-radius:999px;padding:2px 8px;font-size:11px;color:var(--ink2)}
+
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.stat{padding:13px 14px}
+.stat .lbl{font-size:10.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)}
+.stat .big{font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;font-size:23px;font-weight:600;line-height:1.2;margin-top:5px}
+.stat.pr{background:var(--accent-soft);border-color:transparent}
+.stat.pr .big,.stat.pr .lbl{color:var(--accent)}
+.stat .sub{font-size:12px;color:var(--ink2);margin-top:3px}
+.stat .sub .sets{font-family:"IBM Plex Mono",monospace}
+
+.prog{margin-top:10px;padding:12px 14px;font-size:13.5px;line-height:1.5}
+.prog b{font-family:"IBM Plex Mono",monospace;font-weight:600}
+.prog .up{color:var(--good);font-weight:600}
+.prog .flat{color:var(--ink3)}
+.prog .ready{display:block;margin-top:6px;color:var(--accent);font-weight:600}
+
+.panel{padding:14px;margin-top:14px}
+.panel h3{font-size:13px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink2);margin-bottom:11px;font-weight:600;font-family:"IBM Plex Sans",sans-serif}
+.f-row{display:flex;gap:9px;align-items:flex-end}
+.field{flex:1;min-width:0}
+.field label{display:block;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);margin-bottom:5px}
+.field input,.field select,.field textarea{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--surface2);font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;text-align:center;font-size:16px}
+.field.txt input,.field.txt select,.field.txt textarea{font-family:"IBM Plex Sans",sans-serif;text-align:left}
+.field input.filled{border-color:var(--done-line);background:var(--done-bg);color:var(--done-ink);font-weight:600}
+.sets3{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:11px}
+.btn{width:100%;margin-top:12px;padding:13px;border-radius:11px;border:0;background:var(--ink);color:var(--bg);font-weight:600;letter-spacing:.03em;font-size:15px}
+.btn.alt{background:var(--surface2);color:var(--ink);border:1px solid var(--line)}
+.btn.ghost{background:none;color:var(--ink2);border:1px solid var(--line)}
+.linkbtn{background:none;border:0;color:var(--accent);font-size:13px;font-weight:500;padding:8px 0}
+.saveline{display:flex;align-items:center;gap:8px;margin-top:11px;font-size:12.5px;color:var(--ink3);min-height:20px}
+.saveline .ok{color:var(--good);font-weight:600}
+.saveline .prtag{background:var(--accent-soft);color:var(--accent);border-radius:999px;font-size:10px;font-weight:700;letter-spacing:.07em;padding:2px 8px;text-transform:uppercase}
+
+table.t{width:100%;border-collapse:collapse;font-size:13.5px}
+table.t th{text-align:left;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);font-weight:600;padding:0 8px 7px 0;border-bottom:1px solid var(--line)}
+table.t td{padding:9px 8px 9px 0;border-bottom:1px solid var(--line2);vertical-align:baseline}
+table.t tr:last-child td{border-bottom:0}
+table.t td.n,table.t th.n{text-align:right;padding-right:0;padding-left:12px;white-space:nowrap;font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums}
+table.t tr.top td{background:var(--accent-soft)}
+table.t tr.top td:first-child{border-radius:8px 0 0 8px;padding-left:8px}
+table.t tr.top td:last-child{border-radius:0 8px 8px 0;padding-right:8px}
+.scrollx{overflow-x:auto}
+
+.chartwrap{position:relative;margin-top:4px}
+svg.chart{display:block;width:100%;height:auto;overflow:visible;touch-action:pan-y}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:8px;padding:6px 9px;font-size:12px;line-height:1.35;white-space:nowrap;transform:translate(-50%,-115%);opacity:0;transition:opacity .12s;z-index:5}
+.tip.on{opacity:1}
+.axlbl{font-size:10.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);margin:2px 0 -2px}
+.legend{display:flex;gap:13px;flex-wrap:wrap;margin-top:7px;font-size:11.5px;color:var(--ink2)}
+.legend .lgd{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:9px;height:9px;border-radius:2px;display:inline-block}
+
+.sess{display:flex;align-items:center;gap:11px;padding:10px 0;border-bottom:1px solid var(--line2)}
+.sess.g{display:grid;grid-template-columns:70px 88px 1fr 34px;gap:4px 8px}
+.sess.g.nw{grid-template-columns:70px 1fr 34px}
+.sess.g .w{font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;font-weight:600;font-size:13px;white-space:nowrap}
+.sess.g .nt{grid-column:2 / -1;color:var(--ink3);font-size:11.5px;margin-top:-2px}
+.sess.g .del{min-width:34px}
+.sess.g.arm{grid-template-columns:70px 1fr auto}
+.sess.g.arm .no{justify-self:end}
+.sess.g.arm .w,.sess.g.arm .nt{display:none}
+.sess:last-child{border-bottom:0}
+.sess .dte{width:74px;flex:0 0 auto;font-size:12.5px;color:var(--ink2);font-family:"IBM Plex Mono",monospace}
+.sess.g .dte{width:auto;font-size:12px}
+.sess .val{flex:1;min-width:0}
+.sess .val b{font-family:"IBM Plex Mono",monospace;font-weight:600;margin-right:8px}
+.sess .val small{color:var(--ink3);display:block;font-size:11.5px}
+.sess .del{background:none;border:0;color:var(--ink3);font-size:16px;line-height:1;min-width:40px;min-height:40px;display:flex;align-items:center;justify-content:center}
+.sess.arm{background:var(--accent-soft);border-radius:9px;padding-left:9px;padding-right:9px}
+.sess .yes{background:var(--ink);color:var(--bg);border:0;border-radius:8px;padding:7px 12px;font-size:13px;font-weight:600}
+.sess .no{background:none;border:0;color:var(--ink2);font-size:13px;padding:7px 6px}
+.badge{display:inline-block;background:var(--accent-soft);color:var(--accent);border-radius:999px;font-size:10px;font-weight:700;letter-spacing:.07em;padding:2px 7px;text-transform:uppercase;margin-left:6px;vertical-align:middle}
+.empty{color:var(--ink3);font-size:13.5px;padding:8px 0}
+
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(78px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:11px;font-size:14px;font-weight:500;z-index:60;box-shadow:var(--shadow);opacity:0;transition:opacity .18s;pointer-events:none;max-width:88vw;text-align:center}
+.toast.on{opacity:1}
+.hint{font-size:12.5px;color:var(--ink3);margin-top:9px;line-height:1.5}
+
+.todaybar{background:var(--done-bg);border:1px solid var(--done-line);border-radius:12px;padding:10px 13px;margin-top:14px;color:var(--done-ink);font-size:13.5px}
+.todaybar b{font-family:"IBM Plex Mono",monospace;font-weight:600}
+.todaybar .wk{display:block;margin-top:3px;font-size:12.5px;opacity:.82}
+.todaybar.none{background:var(--surface);border-color:var(--line);color:var(--ink2)}
+
+.filebtn{display:block;border:1px dashed var(--line);border-radius:11px;padding:15px 14px;text-align:center;background:var(--surface2);font-size:14px;font-weight:500;cursor:pointer}
+.filebtn input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.filebtn small{display:block;color:var(--ink3);font-size:12px;font-weight:400;margin-top:4px}
+
+.setup{background:var(--accent-soft);border-radius:10px;padding:10px 12px;font-size:13.5px;color:var(--accent);margin-bottom:13px;display:flex;gap:8px;align-items:flex-start;line-height:1.4}
+.setup b{font-weight:600;white-space:nowrap}
+
+.vol{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line2)}
+.vol:last-child{border-bottom:0}
+.vol .lb{width:98px;flex:0 0 auto;font-size:13px;font-weight:500}
+.vol .lb small{display:block;color:var(--ink3);font-size:11px;font-weight:400;font-family:"IBM Plex Mono",monospace;white-space:nowrap}
+.vol .bars{flex:1;min-width:0}
+.vol svg{display:block;width:100%;height:44px}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line2);font-size:13.5px}
+.kv:last-child{border-bottom:0}
+.kv span:last-child{font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;color:var(--ink2);white-space:nowrap;flex:0 0 auto}
+.kv span:first-child{min-width:0}
+/* sets as small boxed numbers, so they never read like a date */
+.sp{display:inline-flex;flex-wrap:wrap;gap:3px;vertical-align:middle}
+.sp i{font-style:normal;font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;font-size:11.5px;line-height:1;padding:3px 4px;border-radius:5px;background:var(--surface2);border:1px solid var(--line);color:var(--ink2);min-width:22px;text-align:center}
+.sp i.up{background:var(--done-bg);border-color:var(--done-line);color:var(--done-ink);font-weight:600}
+.sp i.dn{color:var(--ink3);border-style:dashed}
+.sp.lg i{font-size:13px;padding:4px 6px;min-width:26px}
+.stat.pr .sp i{background:var(--surface);border-color:transparent;color:var(--accent)}
+.row.done .sp i{background:var(--surface);border-color:var(--done-line)}
+.row .nm small .sp{margin-left:6px}
+.row .pr small .sp{margin-top:3px}
+.when{font-size:12px;color:var(--ink3);margin-top:6px}
+.row .nm small .when{margin:0}
+.logh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:11px}
+.logh h3{margin:0!important}
+.datep{position:relative;display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--surface2);border-radius:999px;padding:5px 11px;font-size:13px;font-weight:500;color:var(--ink2);overflow:hidden;white-space:nowrap;flex:0 0 auto}
+.datep.past{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.datep input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;margin:0;font-size:16px;-webkit-appearance:none;appearance:none;cursor:pointer}
+.cmp{display:grid;grid-template-columns:62px 1fr auto;align-items:center;gap:8px;margin-top:7px}
+.cmp .k{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3)}
+.cmp .d{font-size:12px;color:var(--ink3);white-space:nowrap}
+.locs{display:flex;gap:7px;overflow-x:auto;padding:14px 14px 0;margin:0 -14px;scrollbar-width:none}
+.locs::-webkit-scrollbar{display:none}
+.loc{border:1px solid var(--line);background:none;border-radius:9px;padding:7px 12px;font-size:13px;font-weight:600;white-space:nowrap;color:var(--ink2);display:inline-flex;align-items:center;gap:6px}
+.loc svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.loc[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.loc.add{font-weight:500;color:var(--ink3);border-style:dashed}
+.hidden-note{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12.5px;color:var(--ink3);margin-top:14px}
+.chip.sm{padding:5px 11px;font-size:12.5px}
+.wrapchips{display:flex;flex-wrap:wrap;gap:6px}
+.locrow{align-items:center}
+.locrow .acts{display:flex;align-items:center;gap:12px;font-family:inherit!important}
+.mv{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--surface2);color:var(--ink2);font-size:15px;line-height:1}
+.mv:disabled{opacity:.3}
+.lblrow{display:block;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);margin:13px 0 6px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="brand">Gainz<span class="dot">.</span></div>
+    <button class="syncbtn" id="bkbtn" aria-label="Backup maken"><span class="pip"></span><span id="bkTxt">…</span></button>
+  </div>
+</header>
+
+<main id="root" class="wrap"></main>
+
+<nav class="tabs"><div class="inner" id="tabs"></div></nav>
+<div class="toast" id="toast"></div>
+<div id="updbox"></div>
+
+<script>
+"use strict";
+const APP_VERSION = "1.2";
+/* ----------------------------------------------------------------------
+   Everything lives on this phone, in localStorage, written the moment you
+   change something. A copy goes to a private GitHub repository when that is
+   connected and there is internet; a backup file can be made by hand too. The service worker (sw.js) keeps
+   the app itself available without internet.
+---------------------------------------------------------------------- */
+const LS = "gainz.data.v1";
+const LS_BACKUP = "gainz.lastBackup";
+const LS_DIRTY = "gainz.changedSinceBackup";
+const LS_DAY = "gainz.dayCopy";       /* copy made at the first start of each day */
+const LS_UNDO = "gainz.beforeImport"; /* the log as it was before the last import */
+const LS_DAMAGED = "gainz.damaged";   /* unreadable data is set aside, never overwritten */
+const LS_SYNC = "gainz.github";       /* repository + access key; never part of the log or a backup */
+const BACKUP_DAYS = 7;
+
+let D = null, loaded = false, persisted = null, saveFailed = false;
+
+const nowISO = () => new Date().toISOString();
+const clone = o => JSON.parse(JSON.stringify(o));
+
+/* ------------------------------ helpers ------------------------------ */
+const MON = ["jan","feb","mrt","apr","mei","jun","jul","aug","sep","okt","nov","dec"];
+const MONL = ["januari","februari","maart","april","mei","juni","juli","augustus","september","oktober","november","december"];
+const DAYL = ["zondag","maandag","dinsdag","woensdag","donderdag","vrijdag","zaterdag"];
+const DAYS = ["zo","ma","di","wo","do","vr","za"];
+const nf = n => (n === null || n === undefined || n === "") ? "" : Number(n).toLocaleString("nl-NL",{maximumFractionDigits:2});
+const pad = n => String(n).padStart(2,"0");
+const isoOf = d => d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const todayISO = () => isoOf(new Date());
+const dateOf = iso => new Date(iso + "T00:00:00");
+function fmtDate(iso, long){
+  const [y,m,d] = iso.split("-").map(Number);
+  const cur = new Date().getFullYear();
+  return d + " " + MON[m-1] + (y !== cur || long ? " " + (long ? y : "'"+String(y).slice(2)) : "");
+}
+const fmtDayShort = iso => DAYS[dateOf(iso).getDay()] + " " + fmtDate(iso);
+function fmtDayLong(iso){
+  const d = dateOf(iso), t = todayISO();
+  const label = DAYL[d.getDay()] + " " + d.getDate() + " " + MONL[d.getMonth()];
+  if (iso === t) return label + " · vandaag";
+  if (iso === isoOf(new Date(Date.now()-864e5))) return label + " · gisteren";
+  return label + (d.getFullYear() !== new Date().getFullYear() ? " " + d.getFullYear() : "");
+}
+function daysSince(iso){
+  const a = dateOf(iso), b = dateOf(todayISO());
+  return Math.round((b - a) / 864e5);
+}
+function parseNum(v){
+  if (v === null || v === undefined) return null;
+  const s = String(v).trim().replace(",", ".");
+  if (!s) return null;
+  const n = Number(s);
+  return isFinite(n) ? n : null;
+}
+function parseTime(v){
+  const s = String(v||"").trim().toLowerCase();
+  if (!s) return null;
+  const m = s.match(/^(\d+)\s*[m:]\s*(\d{1,2})$/);
+  if (m) return Number(m[1])*60 + Number(m[2]);
+  return parseNum(s);
+}
+function fmtSecs(n){
+  if (n === null || n === undefined || n === "") return "";
+  n = Math.round(n);
+  return n >= 60 ? Math.floor(n/60) + "m" + pad(n%60) : n + "s";
+}
+const esc = s => String(s === null || s === undefined ? "" : s)
+  .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+
+const byId = id => D.exercises.find(e => e.id === id);
+const grpName = id => (D.groups.find(g=>g.id===id)||{}).name || id;
+function subName(gid, sid){
+  const g = D.groups.find(x=>x.id===gid); if (!g) return sid;
+  return (g.subs.find(s=>s.id===sid)||{}).name || sid;
+}
+const entriesFor = id => D.entries.filter(e => e.ex === id).slice()
+  .sort((a,b)=> a.date < b.date ? 1 : a.date > b.date ? -1 : (a.id < b.id ? 1 : -1));
+const gymsIn = list => [...new Set(list.map(e => e.gym).filter(Boolean))];
+const gymList = () => (D.gyms && D.gyms.length ? D.gyms : ["Sportschool"]);
+const TRAVEL = "Onderweg";
+const currentGym = () => D.gym === TRAVEL ? TRAVEL : (D.gym && gymList().includes(D.gym) ? D.gym : gymList()[0]);
+/* the order of the location buttons, Onderweg included; new gyms go to the end */
+function locOrder(){
+  const gyms = gymList();
+  const base = (D.locOrder || []).filter((x,i,a) => a.indexOf(x) === i && (x === TRAVEL || gyms.includes(x)));
+  gyms.forEach(g => { if (!base.includes(g)) base.push(g); });
+  if (!base.includes(TRAVEL)) base.push(TRAVEL);
+  return base;
+}
+/* training days, not exercises: everything logged on one date counts once */
+const daysAt = loc => new Set(D.entries.filter(e => e.gym === loc).map(e => e.date)).size;
+/* where an exercise shows up: no gyms listed = every gym; Onderweg only when marked */
+const whereOf = ex => (ex.where||[]).filter(g => gymList().includes(g));
+function availableAt(ex, loc){
+  if (loc === TRAVEL) return !!ex.travel;
+  const w = whereOf(ex);
+  return !w.length || w.includes(loc);
+}
+const secOf = ex => (ex.sec||[]).filter(g => g !== ex.g && D.groups.some(x => x.id === g));
+/* weekly volume: a set counts fully for its own muscle group and half for each secondary one */
+function setCredit(ex, groupId){
+  if (ex.g === groupId) return 1;
+  return secOf(ex).includes(groupId) ? 0.5 : 0;
+}
+const BAND = [12, 20];
+
+const WMODE = {
+  total:  {label:"Totaal gewicht", mult:1, lower:false},
+  side:   {label:"Per zijde",      mult:2, lower:false},
+  cable:  {label:"Per kabel",      mult:2, lower:false},
+  assist: {label:"Assistentie",    mult:1, lower:true },
+  body:   {label:"Eigen gewicht",  mult:0, lower:false},
+};
+const hasWeight = ex => ex.wmode !== "body";
+const effWeight = (ex, w) => (w === null || w === undefined) ? null : w * (WMODE[ex.wmode]||WMODE.total).mult;
+const lowerIsBetter = ex => !!(WMODE[ex.wmode]||{}).lower;
+function fmtWeight(ex, w){
+  if (!hasWeight(ex)) return "eigen gewicht";
+  if (w === null || w === undefined) return "—";
+  if (ex.wmode === "side" || ex.wmode === "cable") return "2 × " + nf(w) + " kg";
+  if (ex.wmode === "assist") return "−" + nf(w) + " kg hulp";
+  return nf(w) + " kg";
+}
+const fmtWeightSub = (ex, w) => (ex.wmode==="side"||ex.wmode==="cable") && w != null ? nf(w*2)+" kg totaal" : "";
+const setsArr = e => (e.sets||[]).filter(v => v !== null && v !== undefined && v !== "");
+const totalReps = e => setsArr(e).reduce((s,v)=> s + (Number(v)||0), 0);
+const bestSet = e => setsArr(e).reduce((s,v)=> Math.max(s, Number(v)||0), 0);
+function fmtSets(ex, e){
+  const a = setsArr(e);
+  if (!a.length) return "—";
+  return a.map(v => ex.metric === "secs" ? fmtSecs(v) : nf(v)).join(" / ");
+}
+/* sets as boxed numbers; with a reference session, each set is marked higher or lower */
+function setsHTML(ex, e, ref, cls){
+  const a = e ? setsArr(e) : [];
+  if (!a.length) return `<span class="sp ${cls||""}"><i>—</i></span>`;
+  const b = ref ? setsArr(ref) : null;
+  return `<span class="sp ${cls||""}">` + a.map((v,i) => {
+    let c = "";
+    if (b && b[i] != null){ c = Number(v) > Number(b[i]) ? "up" : Number(v) < Number(b[i]) ? "dn" : ""; }
+    return `<i class="${c}">${esc(ex.metric === "secs" ? fmtSecs(v) : nf(v))}</i>`;
+  }).join("") + `</span>`;
+}
+function cmpEntry(ex, a, b){
+  if (hasWeight(ex)){
+    const wa = a.w == null ? -Infinity : (lowerIsBetter(ex) ? -a.w : a.w);
+    const wb = b.w == null ? -Infinity : (lowerIsBetter(ex) ? -b.w : b.w);
+    if (wa !== wb) return wa - wb;
+  }
+  /* timed holds: the longest hold counts first */
+  if (ex.metric === "secs"){ const x = bestSet(a), y = bestSet(b); if (x !== y) return x - y; }
+  /* then set by set: the highest set 1 wins, a tie goes to set 2, then set 3 */
+  const sa = setsArr(a).map(Number), sb = setsArr(b).map(Number);
+  for (let i = 0; i < Math.max(sa.length, sb.length); i++){
+    const x = i < sa.length ? sa[i] : -1, y = i < sb.length ? sb[i] : -1;
+    if (x !== y) return x - y;
+  }
+  return a.date < b.date ? -1 : a.date > b.date ? 1 : 0;
+}
+function prOf(ex, list){
+  const l = (list || entriesFor(ex.id)).filter(e => setsArr(e).length || e.w != null);
+  if (!l.length) return null;
+  return l.reduce((best, e) => cmpEntry(ex, e, best) > 0 ? e : best, l[0]);
+}
+function prPerWeight(ex, list){
+  const l = list || entriesFor(ex.id);
+  const map = new Map();
+  l.forEach(e => {
+    const k = e.w == null ? "—" : String(e.w);
+    const cur = map.get(k);
+    if (!cur || cmpEntry(ex, e, cur) > 0) map.set(k, e);
+  });
+  const out = [...map.values()];
+  out.sort((a,b) => {
+    const wa = a.w == null ? -Infinity : (lowerIsBetter(ex) ? -a.w : a.w);
+    const wb = b.w == null ? -Infinity : (lowerIsBetter(ex) ? -b.w : b.w);
+    if (wa !== wb) return wb - wa;
+    return a.date < b.date ? 1 : -1;
+  });
+  return out;
+}
+function summaryLine(ex, e){
+  if (!e) return "—";
+  return hasWeight(ex) ? fmtWeight(ex, e.w)
+       : (ex.metric === "secs" ? fmtSecs(bestSet(e)) : nf(bestSet(e)) + " reps");
+}
+
+/* weeks run Monday–Sunday */
+function weekStart(iso){
+  const d = dateOf(iso);
+  d.setDate(d.getDate() - ((d.getDay()+6)%7));
+  return isoOf(d);
+}
+function todayMap(){
+  const t = todayISO(), byEx = {}, byGroup = {}, setsBy = {};
+  let sets = 0;
+  D.entries.forEach(e => {
+    if (e.date !== t) return;
+    byEx[e.ex] = (byEx[e.ex]||0) + 1;
+    const ex = byId(e.ex); if (!ex) return;
+    (byGroup[ex.g] = byGroup[ex.g] || new Set()).add(e.ex);
+    const n = setsArr(e).length;
+    setsBy[ex.g] = (setsBy[ex.g]||0) + n; sets += n;
+  });
+  return {byEx, byGroup, setsBy, sets};
+}
+function weekSets(groupId){
+  const ws = weekStart(todayISO());
+  return D.entries.filter(e => e.date >= ws).reduce((s,e) => {
+    const ex = byId(e.ex); if (!ex) return s;
+    return s + setsArr(e).length * (groupId ? setCredit(ex, groupId) : 1);
+  }, 0);
+}
+
+/* --------------------------- load and save --------------------------- */
+function mergeData(newer, older){
+  const out = clone(newer);
+  const gone = new Set([...(newer.dropped||[]), ...(older.dropped||[])]);
+  out.dropped = [...gone];
+  /* groups and their subgroups are unioned, so a subgroup made on one
+     device never orphans an exercise made on the other */
+  (older.groups||[]).forEach(g => {
+    const mine = (out.groups||[]).find(x => x.id === g.id);
+    if (!mine) { out.groups.push(clone(g)); return; }
+    (g.subs||[]).forEach(s => { if (!mine.subs.some(x => x.id === s.id)) mine.subs.push(clone(s)); });
+  });
+  ["exercises","entries","inbody"].forEach(k => {
+    const have = new Set((out[k]||[]).map(r => r.id));
+    (older[k]||[]).forEach(r => {
+      if (!r || !r.id || have.has(r.id)) return;
+      out[k].push(r);
+    });
+    out[k] = out[k].filter(r => !gone.has(r.id) && !gone.has(r.ex));
+  });
+  return out;
+}
+const DEFAULT_GROUPS = [
+  {id:"rug", name:"Rug", subs:[{id:"horizontals",name:"Horizontals"},{id:"verticals",name:"Verticals"},{id:"lowerback",name:"Lower back"}]},
+  {id:"borst", name:"Borst", subs:[{id:"hpush",name:"Horizontal push"},{id:"ipush",name:"Incline push"},{id:"pushups",name:"Push ups"}]},
+  {id:"schouders", name:"Schouders", subs:[{id:"ant",name:"Anterior"},{id:"lat",name:"Lateral"},{id:"rear",name:"Rear"}]},
+  {id:"armen", name:"Armen", subs:[{id:"bicep",name:"Bicep"},{id:"tricep",name:"Tricep"},{id:"grip",name:"Grip / hang"}]},
+  {id:"benen", name:"Benen", subs:[{id:"quads",name:"Quads"},{id:"hams",name:"Hamstrings"},{id:"glutes",name:"Hip / glutes"},{id:"calves",name:"Calves"}]},
+  {id:"core", name:"Core", subs:[{id:"core",name:"Core"}]}
+];
+const emptyData = () => ({schema:1, updatedAt:nowISO(), gyms:["Sportschool"], gym:"Sportschool",
+  groups:clone(DEFAULT_GROUPS), exercises:[], entries:[], inbody:[], dropped:[],
+  logStart:todayISO()});
+/* a backup from any GAINZ version is brought up to date the same way */
+function normalize(o){
+  if (!o.gyms || !o.gyms.length) o.gyms = ["Sportschool"];
+  if (!o.dropped) o.dropped = [];
+  ["exercises","entries","inbody"].forEach(k => { if (!Array.isArray(o[k])) o[k] = []; });
+  if (!Array.isArray(o.groups) || !o.groups.length) o.groups = clone(DEFAULT_GROUPS);
+  return o;
+}
+function looksLikeBackup(o){
+  return o && typeof o === "object" && Array.isArray(o.exercises) && Array.isArray(o.entries) && Array.isArray(o.groups);
+}
+async function boot(){
+  let local = null, raw = null, rescued = false;
+  try { raw = localStorage.getItem(LS); } catch(e){}
+  if (raw){
+    try { local = JSON.parse(raw); } catch(e){}
+    if (!looksLikeBackup(local)){
+      local = null; rescued = true;
+      try { localStorage.setItem(LS_DAMAGED, raw); } catch(e){}
+      try { const c = JSON.parse(localStorage.getItem(LS_DAY)); if (looksLikeBackup(c.data)) local = c.data; } catch(e){}
+    }
+  }
+  /* ask the browser not to clear this app's storage when the phone is low on space */
+  try { if (navigator.storage && navigator.storage.persist) persisted = await navigator.storage.persist(); } catch(e){}
+  if (!local){ renderWelcome(rescued); return; }
+  if (rescued && gh){ gh.known = false; saveGh(); }
+  startWith(local, false);
+  ghSoon(1500);
+  if (rescued) toast("Opslag was beschadigd — de kopie van je laatste dag is teruggezet");
+}
+function dayCopy(force){
+  try {
+    const c = JSON.parse(localStorage.getItem(LS_DAY) || "null");
+    if (force || !c || c.day !== todayISO()) localStorage.setItem(LS_DAY, JSON.stringify({day:todayISO(), data:D}));
+  } catch(e){}
+}
+function startWith(data, fresh){
+  D = normalize(data);
+  loaded = true;
+  if (fresh) persist(); else save();
+  dayCopy(fresh);
+  render();
+}
+function renderWelcome(damaged){
+  document.getElementById("tabs").innerHTML = "";
+  document.getElementById("bkTxt").textContent = "Nieuw";
+  root.innerHTML = `<div class="welcome">
+    <h1>Welkom bij GAINZ</h1>
+    <p>Alles wat je logt blijft op deze telefoon en werkt ook zonder internet.</p>
+    ${damaged?`<div class="impcard"><b>Je logboek kon niet worden gelezen.</b><br>Zet hieronder je laatste backup terug. Bewaar eerst het beschadigde bestand; daar is mogelijk nog iets uit te redden.
+      <div class="row2"><button class="btn" id="save-damaged">Beschadigd bestand bewaren</button></div></div>`:""}
+    <div class="card panel">
+      <h3>Verhuis je bestaande logboek</h3>
+      <p class="hint" style="margin-top:0">Kies het backupbestand (.json) dat je uit de oude GAINZ of uit deze app hebt bewaard.</p>
+      <label class="filebtn">Backup kiezen<small>Uit Bestanden of iCloud Drive</small>
+        <input type="file" id="imp-file" accept=".json,application/json,text/plain"></label>
+      <div id="impbox"></div>
+    </div>
+    <div class="card panel">
+      <h3>Of haal je logboek van GitHub</h3>
+      <p class="hint" style="margin-top:0">Voor een nieuwe telefoon, als je de automatische backup gebruikte.</p>
+      ${ghFormHTML()}
+      <div id="ghimp"></div>
+    </div>
+    <div class="card panel">
+      <h3>Of begin leeg</h3>
+      <p class="hint" style="margin-top:0">Met alleen de spiergroepen. Je kunt later alsnog een backup terugzetten.</p>
+      <button class="btn alt" id="start-empty">Leeg beginnen</button>
+    </div>
+  </div>`;
+}
+function save(){
+  try { localStorage.setItem(LS, JSON.stringify(D)); saveFailed = false; }
+  catch(e){ saveFailed = true; toast("Opslaan mislukt — maak nu een backup"); }
+}
+function persist(){
+  if (!loaded) return;
+  D.updatedAt = nowISO();
+  save();
+  try { localStorage.setItem(LS_DIRTY, "1"); } catch(e){}
+  paintBackup(); ghSoon(20000);
+}
+
+/* ------------------------------- backup ------------------------------- */
+function lastBackup(){ try { return localStorage.getItem(LS_BACKUP); } catch(e){ return null; } }
+function backupAge(){
+  const b = lastBackup(); if (!b) return null;
+  return Math.max(0, Math.floor((Date.now() - Date.parse(b)) / 864e5));
+}
+function changedSinceBackup(){ try { return localStorage.getItem(LS_DIRTY) === "1"; } catch(e){ return true; } }
+function backupDue(){
+  if (!loaded || !D.entries.length) return false;
+  const a = backupAge();
+  if (gh && (gh.hold || (gh.error && gh.error !== "other"))) return true;
+  if (gh && a === null) return saveFailed;
+  return saveFailed || a === null || (a >= BACKUP_DAYS && changedSinceBackup());
+}
+function paintBackup(){
+  const b = document.getElementById("bkbtn"), t = document.getElementById("bkTxt");
+  if (!b || !loaded) return;
+  const a = backupAge();
+  b.className = "syncbtn" + (backupDue() ? " warn" : "");
+  t.textContent = saveFailed ? "Niet opgeslagen" : gh ? (gh.hold ? "Kies logboek" : gh.error ? "Backup mislukt" : ghBusy ? "Bewaren…" : !changedSinceBackup() ? "Bewaard" : ghOffline ? "Wacht op internet" : "Backup volgt") : a === null ? "Geen backup" : a === 0 ? "Backup vandaag" : `Backup ${a} d`;
+}
+function backupBar(){
+  if (!backupDue()) return "";
+  const a = backupAge();
+  if (gh && !saveFailed && (gh.hold || gh.error)) return `<div class="bkbar"><span>${gh.hold ? "Op GitHub staat een ander logboek." : "De automatische backup werkt niet."}</span><button data-ghview="1">Bekijk</button></div>`;
+  return `<div class="bkbar"><span>${a === null ? "Je hebt nog geen backup gemaakt." : `Je laatste backup is ${a} dagen oud.`}</span>
+    <button data-backup="1">Backup maken</button></div>`;
+}
+const stamp = () => { const d = new Date(); return isoOf(d) + "-" + pad(d.getHours()) + pad(d.getMinutes()); };
+/* share sheet first (iPhone: "Bewaar in Bestanden"), plain download as fallback */
+async function shareFile(name, text, type){
+  const file = new File([text], name, {type});
+  if (navigator.canShare && navigator.share){
+    let ok = false;
+    try { ok = navigator.canShare({files:[file]}); } catch(e){}
+    if (ok){
+      try { await navigator.share({files:[file], title:name}); return "shared"; }
+      catch(err){ if (err && err.name === "AbortError") return "cancelled"; }
+    }
+  }
+  const url = URL.createObjectURL(file), a = document.createElement("a");
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  return "downloaded";
+}
+async function makeBackup(){
+  const r = await shareFile(`gainz-backup-${stamp()}.json`, JSON.stringify(D), "application/json");
+  if (r === "cancelled"){ toast("Backup niet bewaard"); return; }
+  const where = r === "downloaded" ? "Backup gedownload — kijk even of hij er staat" : "Backup gemaakt";
+  try { localStorage.setItem(LS_BACKUP, nowISO()); localStorage.setItem(LS_DIRTY, "0"); } catch(e){}
+  toast(where);
+  render();
+}
+
+/* ------------------- automatic backup to private GitHub ------------------
+   The phone is in charge: it sends its whole log after a change, whenever
+   there is internet. Before the first send, and whenever the file on GitHub
+   turns out to be another one than we last wrote, the two are compared. If
+   GitHub holds something this phone lacks, nothing is sent until you choose. */
+const GH_FILE = "gainz-data.json", GH_CSV = "gainz-sessies.csv";
+let gh = null, ghBusy = false, ghOffline = false, ghTimer = null;
+try { gh = JSON.parse(localStorage.getItem(LS_SYNC) || "null"); } catch(e){}
+if (gh && gh.hold){ gh.hold = false; gh.known = false; }   /* choice still open: look again */
+function saveGh(){ try { gh ? localStorage.setItem(LS_SYNC, JSON.stringify(gh)) : localStorage.removeItem(LS_SYNC); } catch(e){} }
+const b64 = t => { const u = new TextEncoder().encode(t); let r = ""; for (let i=0;i<u.length;i+=8192) r += String.fromCharCode(...u.subarray(i,i+8192)); return btoa(r); };
+const unb64 = t => new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\s/g,"")), c => c.charCodeAt(0)));
+const hash = t => { let h = 5381; for (let i=0;i<t.length;i++) h = (h*33 ^ t.charCodeAt(i)) >>> 0; return h + "-" + t.length; };
+const GH_ERR = {
+  auth:"GitHub accepteert de sleutel niet (meer). Maak een nieuwe en koppel opnieuw.",
+  denied:"GitHub geeft geen toegang. Klopt de naam, en heeft de sleutel bij deze repository ‘Contents: Read and write’?",
+  open:"Deze repository is openbaar. Zet hem op GitHub eerst op Private.",
+  odd:"In de repository staat een gainz-data.json die ik niet kan lezen.",
+  other:"GitHub gaf een fout. Ik probeer het later opnieuw."
+};
+async function ghCall(cfg, path, body){
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 25000);
+  let r, j = null;
+  try {
+    r = await fetch("https://api.github.com/repos/" + cfg.repo + path, {method: body ? "PUT" : "GET", cache:"no-store", signal:ctl.signal,
+      headers:Object.assign({Authorization:"Bearer " + cfg.token, Accept:"application/vnd.github+json"}, body ? {"Content-Type":"application/json"} : {}),
+      body: body ? JSON.stringify(body) : undefined});
+    j = await r.json().catch(() => null);
+  } catch(e){ throw {kind:"offline"}; }
+  finally { clearTimeout(timer); }
+  if (r.ok) return j;
+  const s = r.status;
+  throw {kind: s === 401 ? "auth" : s === 404 ? "missing" : s === 409 || s === 422 ? "conflict"
+    : s === 429 || (s === 403 && r.headers.get("x-ratelimit-remaining") === "0") ? "other" : s === 403 ? "denied" : "other"};
+}
+async function ghRead(cfg){
+  let f;
+  try { f = await ghCall(cfg, "/contents/" + GH_FILE); }
+  catch(e){ if (e.kind === "missing") return {sha:null, data:null}; throw e; }
+  let data = null; try { data = JSON.parse(unb64(f.content || "")); } catch(e){}
+  if (!looksLikeBackup(data)) throw {kind:"odd"};
+  return {sha:f.sha, data};
+}
+/* does GitHub hold anything this phone doesn't? */
+function ghHasMore(r){
+  if (!r) return false;
+  if (!loaded) return true;
+  if ((r.updatedAt||"") > (D.updatedAt||"")) return true;
+  const gone = new Set(D.dropped||[]);
+  return ["entries","exercises","inbody"].some(k => {
+    const have = new Set((D[k]||[]).map(x => x.id));
+    return (r[k]||[]).some(x => !have.has(x.id) && !gone.has(x.id) && !gone.has(x.ex));
+  });
+}
+async function ghCompare(){
+  const r = await ghRead(gh);
+  gh.sha = r.sha; gh.known = true;
+  if (ghHasMore(r.data)){ gh.hold = true; incoming = r.data; incomingFrom = "github"; }
+  saveGh();
+}
+async function ghPush(){
+  if (!gh || ghBusy || gh.hold || !loaded) return;
+  if (gh.known && gh.sha && !changedSinceBackup()) return;
+  ghBusy = true; paintSync();
+  try {
+    for (let tries = 0; ; tries++){
+      if (!gh.known) await ghCompare();
+      if (gh.hold) break;
+      const at = D.updatedAt, text = JSON.stringify(D);
+      let r;
+      try { r = await ghCall(gh, "/contents/" + GH_FILE, Object.assign({message:"Logboek " + stamp(), content:b64(text)}, gh.sha ? {sha:gh.sha} : {})); }
+      catch(e){ if (e.kind === "conflict" && tries < 2){ gh.known = false; continue; } throw e; }
+      gh.sha = r.content.sha; gh.error = null; ghOffline = false; saveGh();
+      try { localStorage.setItem(LS_BACKUP, nowISO()); if (D.updatedAt === at) localStorage.setItem(LS_DIRTY, "0"); } catch(e){}
+      await ghCsv();
+      break;
+    }
+  } catch(e){
+    ghOffline = e.kind === "offline";
+    if (gh && !ghOffline){ gh.error = GH_ERR[e.kind] ? e.kind : e.kind === "missing" ? "denied" : "other"; saveGh(); }
+  }
+  ghBusy = false; paintSync();
+  if (changedSinceBackup()) ghSoon(ghOffline || (gh && gh.error) ? 120000 : 5000);
+}
+/* the same log as a table: readable on github.com and in Excel. Nice to have, so never an error */
+async function ghCsv(){
+  const text = "\ufeff" + csvOut(), h = hash(text);
+  if (gh.csvHash === h) return;
+  try {
+    if (!gh.csvSha){ try { gh.csvSha = (await ghCall(gh, "/contents/" + GH_CSV)).sha; } catch(e){ if (e.kind !== "missing") return; } }
+    const r = await ghCall(gh, "/contents/" + GH_CSV, Object.assign({message:"Tabel " + stamp(), content:b64(text)}, gh.csvSha ? {sha:gh.csvSha} : {}));
+    gh.csvSha = r.content.sha; gh.csvHash = h;
+  } catch(e){ gh.csvSha = null; }
+  saveGh();
+}
+function ghSoon(ms){ if (!gh) return; clearTimeout(ghTimer); ghTimer = setTimeout(ghPush, ms); }
+async function ghConnect(){
+  const val = id => (document.getElementById(id).value || "").trim();
+  const m = val("gh-repo").replace(/^https?:\/\/github\.com\//i,"").replace(/\.git$|\/+$/g,"").match(/^([\w-]+)\/([\w.-]+)$/), token = val("gh-token");
+  const say = t => { const e = document.getElementById("gh-msg"); if (e) e.textContent = t; };
+  if (!m){ say("Vul de repository in als gebruikersnaam/gainz-data."); return; }
+  if (!token){ say("Plak de sleutel van GitHub."); return; }
+  const cfg = {repo:m[1] + "/" + m[2], token, sha:null, known:false, hold:false, error:null};
+  say("Verbinden…");
+  try {
+    const r = await ghCall(cfg, "");
+    if (r.private !== true) throw {kind:"open"};
+    gh = cfg; await ghCompare();
+  } catch(e){
+    gh = null; saveGh();
+    say(e.kind === "offline" ? "Geen verbinding met GitHub. Probeer het met internet opnieuw." : GH_ERR[e.kind === "missing" ? "denied" : e.kind] || GH_ERR.other);
+    return;
+  }
+  if (!loaded){
+    if (incoming){ say("Gevonden. Kies hieronder."); refreshImportBox(); }
+    else say("Gekoppeld. Er staat nog geen logboek; kies een backup of begin leeg.");
+    return;
+  }
+  try { localStorage.setItem(LS_DIRTY, "1"); } catch(e){}
+  await ghPush(); render();
+  if (gh && !gh.hold && !gh.error && !ghOffline) toast("Gekoppeld en bewaard op GitHub");
+}
+const ghFormHTML = () => `<div class="field txt"><label>Repository</label><input id="gh-repo" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="gebruikersnaam/gainz-data"></div>
+  <div class="field txt" style="margin-top:11px"><label>Sleutel</label><input id="gh-token" type="password" autocapitalize="off" autocorrect="off" autocomplete="off" placeholder="github_pat_…"></div>
+  <button class="btn" id="gh-go">Koppelen</button><p class="hint" id="gh-msg" role="status"></p>`;
+function ghStatus(){
+  if (gh.hold) return "wacht op je keuze";
+  if (ghBusy) return "bezig…";
+  if (gh.error) return "mislukt";
+  if (!changedSinceBackup()) return "alles bewaard";
+  return ghOffline ? "wacht op internet" : "volgt zo";
+}
+function syncBoxHTML(){
+  if (!gh) return `<h3>Automatisch naar GitHub</h3><p class="hint" style="margin-top:0">Bewaart je logboek vanzelf in je eigen privé-repository zodra er internet is. Hoe je die maakt, staat in de README.</p>${ghFormHTML()}`;
+  const bad = gh.hold || gh.error;
+  return `<h3>Automatisch naar GitHub</h3>
+    <div class="kv"><span>Repository</span><span style="white-space:normal;overflow-wrap:anywhere;flex:0 1 auto;text-align:right">${esc(gh.repo)}</span></div>
+    <div class="kv"><span>Status</span><span style="color:${bad?"var(--accent)":"var(--good)"}">${ghStatus()}</span></div>
+    ${gh.error && !gh.hold ? `<p class="hint">${GH_ERR[gh.error]}</p>` : ""}
+    ${gh.hold ? `<p class="hint">Op GitHub staat iets dat niet op deze telefoon staat. Er wordt niets overschreven tot je hieronder kiest.</p>` : ""}
+    <div id="ghimp">${gh.hold && incomingFrom === "github" ? importCardHTML() : ""}</div>
+    ${gh.hold && incoming && incomingFrom === "github" ? "" : `<button class="btn alt" id="gh-now">${gh.hold ? "Opnieuw bekijken" : "Nu bewaren"}</button>`}
+    ${view.armGh ? `<button class="btn ghost" data-ghoff="yes">Ja, loskoppelen</button><button class="linkbtn" data-ghoff="no">Annuleren</button>`
+                 : `<button class="linkbtn" data-ghoff="arm">Loskoppelen</button>`}`;
+}
+/* repaint only what is about the backup, so a field you are typing in stays put */
+function paintSync(){
+  paintBackup();
+  const bar = document.getElementById("bkslot"); if (bar) bar.innerHTML = backupBar();
+  const box = document.getElementById("syncbox"); if (box && gh) box.innerHTML = syncBoxHTML();
+}
+window.addEventListener("online", () => ghSoon(1000));
+
+/* ------------------------------- import ------------------------------- */
+let incoming = null, incomingFrom = "file";
+function readBackupFile(f, done){
+  const rd = new FileReader();
+  rd.onload = () => {
+    let o = null;
+    try { o = JSON.parse(String(rd.result)); } catch(e){}
+    if (!looksLikeBackup(o)){ toast("Dit is geen GAINZ-backup"); return; }
+    incoming = o; incomingFrom = "file"; done();
+  };
+  rd.onerror = () => toast("Kon dit bestand niet lezen");
+  rd.readAsText(f);
+}
+function importCardHTML(){
+  if (!incoming) return "";
+  const n = incoming.entries.length, days = new Set(incoming.entries.map(e => e.date)).size;
+  const last = incoming.entries.map(e => e.date).sort().pop();
+  const both = loaded && D.entries.length;
+  return `<div class="impcard">
+    <b>${incomingFrom === "github" ? "Logboek op GitHub" : "Backup gevonden"}</b><br>
+    <span class="hint" style="margin:0">${n} oefensessies op ${days} trainingsdagen, ${incoming.exercises.length} oefeningen${last ? `, laatste training ${fmtDate(last, true)}` : ""}.</span>
+    <div class="row2">${both
+      ? `<button class="btn" data-imp="merge">Samenvoegen</button><button class="btn alt" data-imp="replace">Alles vervangen</button>`
+      : `<button class="btn" data-imp="replace">Zet deze backup terug</button>`}
+      <button class="btn ghost" data-imp="cancel">Annuleren</button></div>
+    ${both ? `<p class="hint">Samenvoegen houdt alles wat hier al staat en vult aan met ${incomingFrom === "github" ? "wat op GitHub staat" : "wat in de backup zit"}. Vervangen haalt weg wat alleen op deze telefoon staat.</p>` : ""}
+  </div>`;
+}
+function applyImport(mode){
+  const o = incoming; incoming = null;
+  if (!o || mode === "cancel"){ refreshImportBox(); if (loaded) paintSync(); return; }
+  if (incomingFrom === "github" && gh){ gh.hold = false; gh.known = true; saveGh(); }
+  let data;
+  if (mode === "merge" && loaded){
+    const mineNewer = (D.updatedAt||"") >= (o.updatedAt||"");
+    data = mineNewer ? mergeData(D, o) : mergeData(o, D);
+  } else data = o;
+  if (loaded && D.entries.length){ try { localStorage.setItem(LS_UNDO, JSON.stringify(D)); } catch(e){} }
+  view = Object.assign(view, {tab:"log", ex:null, entryId:null});
+  startWith(clone(data), true);
+  /* after a full replace the file IS the backup, as old as its contents;
+     after a merge this phone holds more than any file, so a new one is needed */
+  if (mode !== "merge"){ try { localStorage.setItem(LS_BACKUP, o.updatedAt || nowISO()); localStorage.setItem(LS_DIRTY, "0"); } catch(e){} }
+  paintSync(); ghSoon(1500);
+  toast(mode === "merge" ? "Backup samengevoegd" : "Backup teruggezet");
+}
+const hasUndo = () => { try { return !!localStorage.getItem(LS_UNDO); } catch(e){ return false; } };
+function undoImport(){
+  let o = null; try { o = JSON.parse(localStorage.getItem(LS_UNDO)); } catch(e){}
+  if (!looksLikeBackup(o)) return;
+  try { localStorage.removeItem(LS_UNDO); } catch(e){}
+  view.armUndo = false; startWith(o, true); toast("Je vorige logboek staat terug");
+}
+function refreshImportBox(){
+  const own = incomingFrom === "github" ? "ghimp" : "impbox";
+  ["impbox","ghimp"].forEach(id => { const b = document.getElementById(id); if (b) b.innerHTML = id === own ? importCardHTML() : ""; });
+}
+
+/* ------------------------------- updates ------------------------------ */
+function showUpdate(){
+  document.getElementById("updbox").innerHTML =
+    `<div class="upd"><span>Nieuwe versie van GAINZ klaar</span><button id="upd-go">Herladen</button></div>`;
+}
+if ("serviceWorker" in navigator){
+  navigator.serviceWorker.register("sw.js").then(() => {
+    try { if (!localStorage.getItem("gainz.offlineReady")){
+      navigator.serviceWorker.ready.then(() => { localStorage.setItem("gainz.offlineReady", "1"); });
+    } } catch(e){}
+  }).catch(() => {});
+  navigator.serviceWorker.addEventListener("message", e => { if (e.data && e.data.type === "updated") showUpdate(); });
+  const askUpdate = () => navigator.serviceWorker.ready.then(r => r.active && r.active.postMessage({type:"check"})).catch(() => {});
+  askUpdate();
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) askUpdate(); });
+}
+
+/* --------------------------------- ui -------------------------------- */
+let view = {tab:"log", ex:null, group:"all", q:"", metric:"gewicht",
+            entryId:null, wasPR:false, savedAt:0, armDel:null, armDelEx:null, newGym:false, showAll:false, armGym:null};
+const root = document.getElementById("root");
+const ICON = {
+  log:'<svg viewBox="0 0 24 24"><path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg>',
+  hist:'<svg viewBox="0 0 24 24"><path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="8.5"/></svg>',
+  body:'<svg viewBox="0 0 24 24"><path d="M4 17l4-5 3.5 3L20 6"/><path d="M4 20h16"/></svg>',
+  data:'<svg viewBox="0 0 24 24"><ellipse cx="12" cy="6.5" rx="7" ry="3"/><path d="M5 6.5v11c0 1.7 3.1 3 7 3s7-1.3 7-3v-11"/><path d="M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg>'
+};
+const TABS = [["log","Oefeningen"],["hist","Historie"],["body","InBody"],["data","Data"]];
+function toast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("on");
+  clearTimeout(toast._t); toast._t = setTimeout(()=>t.classList.remove("on"), 2200);
+}
+function renderTabs(){
+  document.getElementById("tabs").innerHTML = TABS.map(([k,l]) =>
+    `<button data-tab="${k}" aria-current="${view.tab===k && !view.ex}">${ICON[k]}<span>${l}</span></button>`).join("");
+}
+function render(){
+  if (!loaded) return;
+  renderTabs(); paintBackup();
+  if (view.ex) root.innerHTML = viewExercise(byId(view.ex));
+  else if (view.tab === "log")  root.innerHTML = viewList();
+  else if (view.tab === "hist") root.innerHTML = viewHist();
+  else if (view.tab === "body") root.innerHTML = viewBody();
+  else root.innerHTML = viewData();
+  wireCharts(); fillSubs();
+  const s = document.getElementById("q"); if (s) s.value = view.q;
+}
+
+/* ---------------------------- list of lifts --------------------------- */
+function recencyPill(ex, doneToday){
+  if (doneToday) return `<span class="rec today">✓</span>`;
+  const l = entriesFor(ex.id)[0];
+  if (!l) return `<span class="rec none"></span>`;
+  const d = daysSince(l.date);
+  if (d < 1 || d > 10) return `<span class="rec none"></span>`;
+  /* one hue: a strong ring at 1 day fading to almost nothing at 10. The
+     fill stays light so the number keeps its contrast in both themes. */
+  const a = 1 - (d - 1) / 9 * 0.82;
+  return `<span class="rec" title="${d} ${d===1?"dag":"dagen"} geleden"
+      style="border-color:rgba(var(--accent-rgb),${a.toFixed(2)});background:rgba(var(--accent-rgb),${(a*0.26).toFixed(2)})">${d}</span>`;
+}
+const PIN = '<svg viewBox="0 0 24 24"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>';
+const ROAD = '<svg viewBox="0 0 24 24"><path d="M4 19c4-1 5-5 8-7s6-1 8-6"/><circle cx="4" cy="19" r="1.6"/><circle cx="20" cy="6" r="1.6"/></svg>';
+function locBar(){
+  const loc = currentGym();
+  return `<div class="locs">${locOrder().map(g =>
+      `<button class="loc" data-loc="${esc(g)}" aria-pressed="${loc===g}">${g===TRAVEL?ROAD:PIN}${esc(g)}</button>`).join("")}
+    <button class="loc add" data-loc="__new" aria-label="Sportschool toevoegen">+</button></div>
+    ${view.newGym?`<div class="f-row" style="margin-top:10px">
+      <div class="field txt"><input id="gym-new" placeholder="Naam sportschool"></div>
+      <button class="btn alt" id="gym-add" style="margin:0;width:auto;padding:11px 16px">Toevoegen</button></div>`:""}`;
+}
+function viewList(){
+  const q = view.q.trim().toLowerCase();
+  const loc = currentGym();
+  let list = D.exercises;
+  /* searching always looks everywhere, so nothing is ever unreachable */
+  const here = q || view.showAll ? list : list.filter(e => availableAt(e, loc));
+  const hiddenN = list.length - here.length;
+  list = here;
+  if (view.group !== "all") list = list.filter(e => e.g === view.group);
+  if (q) list = list.filter(e => e.name.toLowerCase().includes(q) || grpName(e.g).toLowerCase().includes(q));
+
+  const T = todayMap();
+  const nDone = Object.keys(T.byEx).length;
+  const gSel = view.group !== "all" ? D.groups.find(g => g.id === view.group) : null;
+  const nHere = gSel ? (T.byGroup[gSel.id]||new Set()).size : nDone;
+  const sHere = gSel ? (T.setsBy[gSel.id]||0) : T.sets;
+  const wk = weekSets(gSel ? gSel.id : null);
+  const wkLine = `<span class="wk">Deze week${gSel?` · ${esc(gSel.name)}`:""} · <b>${nf(wk)}</b>${gSel?` van ${BAND[0]}–${BAND[1]}`:""} ${wk===1?"set":"sets"}</span>`;
+  const bar = nHere
+    ? `<div class="todaybar">✓ Vandaag${gSel?` · ${esc(gSel.name)}`:""} · <b>${nHere}</b> ${nHere===1?"oefening":"oefeningen"} · <b>${sHere}</b> ${sHere===1?"set":"sets"}${wkLine}</div>`
+    : `<div class="todaybar none">${gSel?`${esc(gSel.name)} vandaag nog niet gedaan`:"Vandaag nog niets gelogd"}${wkLine}</div>`;
+
+  let html = `<div id="bkslot">${backupBar()}</div>${locBar()}
+  <input class="search" id="q" placeholder="Zoek oefening…" autocomplete="off" spellcheck="false">
+  ${bar}
+  <div class="chips">
+    <button class="chip" data-grp="all" aria-pressed="${view.group==="all"}">Alles</button>
+    ${D.groups.map(g=>{
+      const n = (T.byGroup[g.id]||new Set()).size;
+      return `<button class="chip ${n>=2?"d2":n===1?"d1":""}" data-grp="${g.id}" aria-pressed="${view.group===g.id}">${esc(g.name)}${n?`<span class="cnt">${n}</span>`:""}</button>`;
+    }).join("")}
+  </div>`;
+
+  if (!list.length) html += `<p class="empty">${q ? `Geen oefening gevonden voor “${esc(view.q)}”.`
+      : loc === TRAVEL && !view.showAll ? "Nog geen oefeningen voor onderweg. Open een oefening en tik onder ‘Waar kan dit’ op Onderweg."
+      : "Geen oefening gevonden."}</p>`;
+
+  D.groups.forEach(g => {
+    const inG = list.filter(e => e.g === g.id);
+    if (!inG.length) return;
+    html += `<div class="grp-head"><h2>${esc(g.name)}</h2><div class="rule"></div></div>`;
+    const subs = g.subs.concat([{id:"__rest", name:"Overig"}]);
+    subs.forEach(s => {
+      const inS = s.id === "__rest"
+        ? inG.filter(e => !g.subs.some(x => x.id === e.s))
+        : inG.filter(e => e.s === s.id);
+      if (!inS.length) return;
+      html += `<div class="sub-head">${esc(s.name)}</div><div class="card list">` +
+        inS.map(ex => {
+          const all = entriesFor(ex.id);
+          const pr = prOf(ex, all), last = all[0], dn = T.byEx[ex.id] || 0;
+          return `<button class="row ${dn?"done":""}" data-ex="${ex.id}">
+            ${recencyPill(ex, dn)}
+            <span class="nm">${esc(ex.name)}${last
+              ? `<small><span class="when">${dn?`vandaag${dn>1?` (${dn}×)`:""}`:esc(fmtDayShort(last.date))}</span>${setsHTML(ex,last)}</small>`
+              : `<small>nog niets gelogd</small>`}</span>
+            <span class="pr">${pr?`<b>${esc(summaryLine(ex,pr))}</b><small>${setsHTML(ex,pr)}</small>`:`<small>—</small>`}</span>
+            <span class="arw">›</span></button>`;
+        }).join("") + `</div>`;
+    });
+  });
+
+  if (!q && (hiddenN || view.showAll)) html += `<div class="hidden-note"><span>${view.showAll
+      ? `Je ziet alle oefeningen, ook die van andere locaties.`
+      : `${hiddenN} ${hiddenN===1?"oefening":"oefeningen"} van andere locaties verborgen.`}</span>
+      <button class="linkbtn" data-showall="1">${view.showAll?"Alleen "+esc(loc):"Toon alles"}</button></div>`;
+  html += `<div class="section-title">Nieuw</div>
+  <div class="card panel" style="margin-bottom:24px"><h3>Oefening toevoegen</h3>
+    <div class="field txt"><label>Naam</label><input id="nx-name" placeholder="bijv. Face pull"></div>
+    <div class="f-row" style="margin-top:11px">
+      <div class="field txt"><label>Spiergroep</label><select id="nx-g">${D.groups.map(g=>`<option value="${g.id}">${esc(g.name)}</option>`).join("")}</select></div>
+      <div class="field txt"><label>Subgroep</label><select id="nx-s"></select></div>
+    </div>
+    <div class="field txt" id="nx-snew-wrap" hidden style="margin-top:11px"><label>Naam nieuwe subgroep</label><input id="nx-snew" placeholder="bijv. Decline push"></div>
+    <div class="f-row" style="margin-top:11px">
+      <div class="field txt"><label>Gewicht telt als</label><select id="nx-w">
+        <option value="total">Totaal (machine/stang)</option>
+        <option value="side">Per zijde (dumbbells)</option>
+        <option value="cable">Per kabel</option>
+        <option value="assist">Assistentie (minder = beter)</option>
+        <option value="body">Eigen gewicht</option></select></div>
+      <div class="field txt"><label>Meting</label><select id="nx-m">
+        <option value="reps">Reps</option><option value="secs">Seconden</option></select></div>
+    </div>
+    ${tagPickers(null, "nx")}
+    <button class="btn" id="nx-add">Oefening toevoegen</button>
+  </div>`;
+  return html;
+}
+
+/* ------------------------------ detail -------------------------------- */
+function liveEntry(ex){
+  if (view.entryId){
+    const e = D.entries.find(x => x.id === view.entryId);
+    if (e) return e;
+    view.entryId = null;
+  }
+  if (view.newRun) return null;
+  const t = todayISO();
+  const mine = D.entries.filter(e => e.ex === ex.id && e.date === t);
+  if (mine.length){ view.entryId = mine[mine.length-1].id; return mine[mine.length-1]; }
+  return null;
+}
+function progression(ex){
+  const all = entriesFor(ex.id).filter(e => setsArr(e).length);
+  if (!all.length) return null;
+  const last = all[0], w = last.w;
+  const same = all.filter(e => (e.w == null && w == null) || e.w === w)
+                  .sort((a,b)=> a.date < b.date ? -1 : 1);
+  const prev = same.length > 1 ? same[same.length-2] : null;
+  return {last, w, n: same.length, prev};
+}
+function progressionHTML(ex){
+  const p = progression(ex);
+  if (!p) return "";
+  const lvl = hasWeight(ex) ? "gewicht" : "niveau";
+  let html = `<div><b>${esc(hasWeight(ex) ? fmtWeight(ex, p.w) : "eigen gewicht")}</b> · ${p.n}e sessie op dit ${lvl}</div>`;
+  const isToday = p.last.date === todayISO();
+  html += `<div class="cmp"><span class="k">${isToday?"Vandaag":"Laatst"}</span>${setsHTML(ex, p.last, p.prev, "lg")}<span class="d">${isToday?"":esc(fmtDayShort(p.last.date))}</span></div>`;
+  if (p.prev){
+    html += `<div class="cmp"><span class="k">Vorige</span>${setsHTML(ex, p.prev, null, "lg")}<span class="d">${esc(fmtDayShort(p.prev.date))}</span></div>`;
+  } else {
+    html += `<p class="hint" style="margin:6px 0 0">Eerste keer op dit ${lvl} — er is nog niets om mee te vergelijken.</p>`;
+  }
+  return `<div class="card prog">${html}</div>`;
+}
+function viewExercise(ex){
+  if (!ex) return `<p class="empty">Oefening niet gevonden.</p>`;
+  return `<button class="back" id="back">‹ Alle oefeningen</button>
+  <div class="dt-head"><h1>${esc(ex.name)}</h1>
+    <div class="meta"><span>${esc(grpName(ex.g))} · ${esc(subName(ex.g,ex.s))}</span>
+      <span class="tag">${esc((WMODE[ex.wmode]||WMODE.total).label)}</span>
+      ${ex.metric==="secs"?`<span class="tag">seconden</span>`:""}
+      ${whereOf(ex).map(g=>`<span class="tag">${esc(g)}</span>`).join("")}
+      ${ex.travel?`<span class="tag">${esc(TRAVEL)}</span>`:""}
+      ${secOf(ex).length?`<span class="tag">½ ${esc(secOf(ex).map(grpName).join(", ½ "))}</span>`:""}</div></div>
+  <div id="dt-above">${aboveHTML(ex)}</div>
+  <div id="dt-log">${logHTML(ex)}</div>
+  <div id="dt-below">${belowHTML(ex)}</div>`;
+}
+function aboveHTML(ex){
+  const all = entriesFor(ex.id);
+  const pr = prOf(ex, all), last = all[0];
+  const isPRlast = pr && last && pr.id === last.id;
+  const statPR = pr
+    ? `<div class="lbl">Persoonlijk record</div><div class="big">${esc(summaryLine(ex,pr))}</div>
+       <div class="sub">${setsHTML(ex,pr,null,"lg")}</div><div class="when">${esc(fmtDayShort(pr.date))}</div>`
+    : `<div class="lbl">Persoonlijk record</div><div class="big">—</div><div class="sub">nog geen sessie</div>`;
+  const statLast = last
+    ? `<div class="lbl">Laatste keer${isPRlast?`<span class="badge">pr</span>`:""}</div><div class="big">${esc(summaryLine(ex,last))}</div>
+       <div class="sub">${setsHTML(ex,last,null,"lg")}</div><div class="when">${esc(last.date===todayISO()?"vandaag":fmtDayShort(last.date))}</div>`
+    : `<div class="lbl">Laatste keer</div><div class="big">—</div><div class="sub">nog geen sessie</div>`;
+  return `<div class="duo"><div class="card stat pr">${statPR}</div><div class="card stat">${statLast}</div></div>
+    ${progressionHTML(ex)}`;
+}
+function logHTML(ex){
+  const cur = liveEntry(ex);
+  const hist = entriesFor(ex.id).filter(e => !cur || e.id !== cur.id);
+  const ref = hist[0];
+  const unit = ex.metric === "secs" ? "sec" : "reps";
+  const curSets = cur ? (cur.sets||[]) : [];
+  const nFields = Math.max(3, Math.min(6, curSets.length + 1));
+  const wVal = cur && cur.w != null ? nf(cur.w) : (ref && ref.w != null ? nf(ref.w) : "");
+
+  const wField = hasWeight(ex) ? `<div class="field"><label>Gewicht (${ex.wmode==="side"||ex.wmode==="cable"?"per kant":ex.wmode==="assist"?"hulp":"kg"})</label>
+      <input id="in-w" class="lg" inputmode="decimal" value="${esc(wVal)}"></div>` : "";
+
+  const fields = [];
+  for (let i=1;i<=nFields;i++){
+    const v = curSets[i-1];
+    const prevV = ref ? (ref.sets||[])[i-1] : null;
+    const ph = prevV != null ? (ex.metric==="secs" ? fmtSecs(prevV) : nf(prevV)) : unit;
+    const val = v != null && v !== "" ? (ex.metric==="secs" ? fmtSecs(v) : nf(v)) : "";
+    fields.push(`<div class="field"><label>Set ${i}</label>
+      <input id="in-s${i}" class="lg ${val?"filled":""}" inputmode="${ex.metric==="secs"?"text":"decimal"}"
+             placeholder="${esc(ph)}" value="${esc(val)}"></div>`);
+  }
+
+  return `<div class="card panel">
+    <div class="logh"><h3>Loggen · per set</h3>${datePill(cur ? cur.date : todayISO())}</div>
+    ${ex.note?`<div class="setup"><b>Instelling</b><span>${esc(ex.note)}</span></div>`:""}
+    ${wField?`<div class="f-row">${wField}</div>`:""}
+    <div class="sets3" ${wField?"":`style="margin-top:0"`}>${fields.join("")}</div>
+    <div class="saveline" id="saveline">${saveLineHTML(ex)}</div>
+    <div id="gymline">${gymLineHTML(ex)}</div>
+    <div class="field txt" style="margin-top:11px"><label>Notitie</label>
+      <input id="in-n" placeholder="bijv. laatste set met spotter" value="${esc(cur?cur.note||"":"")}"></div>
+    <button class="btn" id="done">Klaar met deze oefening</button>
+    <div id="againline">${againHTML(ex)}</div>
+    ${ex.metric==="secs"?`<p class="hint">Seconden mag als <span class="num">135</span>, <span class="num">2:15</span> of <span class="num">2m15</span>.</p>`:""}
+  </div>`;
+}
+const gymLineHTML = ex => { const c = liveEntry(ex); return c && c.gym ? `<p class="hint" style="margin-top:2px">Gelogd bij ${esc(c.gym)}</p>` : ""; };
+const againHTML = ex => liveEntry(ex) ? `<button class="linkbtn" data-again="${ex.id}">Nog een losse reeks vandaag</button>` : "";
+function datePill(iso){
+  const t = iso === todayISO();
+  return `<label class="datep ${t?"":"past"}" title="Datum wijzigen"><span id="d-lbl">${t?"Vandaag":esc(fmtDayShort(iso))}</span> ▾
+    <input id="in-d" type="date" value="${iso}" max="${todayISO()}" aria-label="Datum"></label>`;
+}
+function saveLineHTML(ex){
+  const cur = liveEntry(ex);
+  if (!cur) return `<span>Elke set wordt bewaard zodra je het veld verlaat.</span>`;
+  const others = entriesFor(ex.id).filter(e => e.id !== cur.id);
+  const prevPR = prOf(ex, others);
+  const isPR = setsArr(cur).length && (!prevPR || cmpEntry(ex, cur, prevPR) > 0);
+  return `<span class="ok">✓ Bewaard</span>${setsHTML(ex, cur)}`
+       + (isPR ? `<span class="prtag">PR</span>` : "");
+}
+function belowHTML(ex){
+  const all = entriesFor(ex.id);
+  const perW = prPerWeight(ex, all);
+  const multiGym = gymsIn(all).length > 1;
+  return `<div class="card panel">
+    <h3>Record per gewicht</h3>
+    ${perW.length ? `<div class="scrollx"><table class="t">
+      <thead><tr><th>${hasWeight(ex)?"Gewicht":"Sessie"}</th><th>Sets</th><th class="n">Totaal</th><th class="n">Datum</th></tr></thead>
+      <tbody>${perW.map((e,i)=>`<tr class="${i===0?"top":""}">
+        <td><b class="num">${esc(fmtWeight(ex,e.w))}</b>${fmtWeightSub(ex,e.w)||(multiGym&&e.gym)?`<br><small style="color:var(--ink3)">${esc([fmtWeightSub(ex,e.w), multiGym?e.gym:""].filter(Boolean).join(" · "))}</small>`:""}</td>
+        <td class="num">${esc(fmtSets(ex,e))}</td>
+        <td class="n">${ex.metric==="secs"?esc(fmtSecs(bestSet(e))):nf(totalReps(e))}</td>
+        <td class="n">${fmtDate(e.date)}</td></tr>`).join("")}</tbody></table></div>
+      ${multiGym?`<p class="hint">Deze oefening is in meer dan één sportschool gelogd — de machines verschillen, dus gewichten zijn niet één op één vergelijkbaar.</p>`:""}`
+      : `<p class="empty">Nog geen sessies gelogd.</p>`}
+  </div>
+
+  ${all.length>1 ? `<div class="card panel"><h3>Verloop</h3>${chartFor(ex, all)}</div>` : ""}
+
+  <div class="card panel">
+    <h3>Alle sessies · ${all.length}</h3>
+    ${all.length ? all.map(e=>{
+        const arm = view.armDel===e.id, nt = [multiGym?e.gym:"", e.note].filter(Boolean).join(" · ");
+        return `<div class="sess g ${hasWeight(ex)?"":"nw"} ${arm?"arm":""}">
+        <span class="dte">${fmtDayShort(e.date)}</span>
+        ${hasWeight(ex)?`<span class="w">${esc(fmtWeight(ex,e.w))}</span>`:""}
+        ${arm ? "" : setsHTML(ex,e)}
+        ${arm
+          ? `<button class="no" data-armdel="">Nee</button><button class="yes" data-del="${e.id}">Verwijder</button>`
+          : `<button class="del" data-armdel="${e.id}" aria-label="Sessie verwijderen">×</button>`}
+        ${nt && !arm ? `<span class="nt">${esc(nt)}</span>` : ""}</div>`;
+      }).join("")
+      : `<p class="empty">Nog niets gelogd.</p>`}
+  </div>
+
+  <div class="card panel" style="margin-bottom:24px">
+    <h3>Oefening beheren</h3>
+    <div class="field txt"><label>Naam</label><input id="ex-name" value="${esc(ex.name)}"></div>
+    <div class="field txt" style="margin-top:11px"><label>Instelling / notitie</label>
+      <input id="ex-note" value="${esc(ex.note||"")}" placeholder="bijv. zitting 4, pin 3"></div>
+    <button class="btn alt" data-saveex="${ex.id}">Wijzigingen opslaan</button>
+    ${tagPickers(ex, "ex")}
+    ${view.armDelEx===ex.id
+      ? `<button class="btn ghost" data-delex="${ex.id}" style="color:var(--accent);border-color:var(--accent)">Ja, verwijder “${esc(ex.name)}” en alle ${all.length} sessies</button>
+         <button class="linkbtn" data-armdelex="">Annuleren</button>`
+      : `<button class="btn ghost" data-armdelex="${ex.id}">Oefening verwijderen</button>`}
+  </div>`;
+}
+/* the chips for secondary muscle groups and location; "ex" saves straight away, "nx" is read on add */
+function tagPickers(ex, mode){
+  const sec = ex ? secOf(ex) : [], where = ex ? whereOf(ex) : [], travel = ex ? !!ex.travel : D.gym === TRAVEL;
+  const prim = ex ? ex.g : null;
+  return `<span class="lblrow">Telt half mee voor</span>
+    <div class="wrapchips">${D.groups.map(g => `<button class="chip sm" data-${mode}sec="${g.id}" aria-pressed="${sec.includes(g.id)}" ${g.id===prim?"hidden":""}>${esc(g.name)}</button>`).join("")}</div>
+    <span class="lblrow">Waar kan dit</span>
+    <div class="wrapchips">${locOrder().map(g => g === TRAVEL
+        ? `<button class="chip sm" data-${mode}travel="1" aria-pressed="${travel}">${esc(TRAVEL)}</button>`
+        : `<button class="chip sm" data-${mode}where="${esc(g)}" aria-pressed="${where.includes(g)}">${esc(g)}</button>`).join("")}</div>
+    <p class="hint">Geen sportschool aangetikt = bij elke sportschool zichtbaar. Tik er één of meer aan voor een machine die alleen daar staat.</p>`;
+}
+function refreshDetail(ex){
+  const a = document.getElementById("dt-above"), b = document.getElementById("dt-below"),
+        s = document.getElementById("saveline");
+  if (a) a.innerHTML = aboveHTML(ex);
+  if (b) { b.innerHTML = belowHTML(ex); wireCharts(); }
+  if (s) s.innerHTML = saveLineHTML(ex);
+  const g = document.getElementById("gymline"), n = document.getElementById("againline");
+  if (g) g.innerHTML = gymLineHTML(ex);
+  if (n) n.innerHTML = againHTML(ex);
+}
+
+/* ------------------------------- charts ------------------------------- */
+/* two panels on one time axis: weight as a step line, total reps as bars.
+   Nothing is merged into a single number, so more reps at the same weight
+   is visible as growth instead of a flat line. */
+const setAlpha = i => Math.max(0.16, 0.9 - i * 0.24);   /* set 1 strongest, then lighter */
+function chartFor(ex, list){
+  const pts = list.slice().reverse().map(e => ({
+    t: Date.parse(e.date), date: e.date,
+    w: hasWeight(ex) ? (e.w == null ? null : effWeight(ex, e.w)) : null,
+    sets: setsArr(e).map(Number),
+    lab: (hasWeight(ex) ? fmtWeight(ex, e.w) + " · " : "") + fmtSets(ex, e)
+  })).filter(p => isFinite(p.t) && (p.sets.length || p.w != null));
+  if (pts.length < 2) return `<p class="empty">Te weinig sessies voor een grafiek.</p>`;
+
+  const showW = hasWeight(ex) && pts.some(p => p.w != null);
+  const W = 560, L = 46, R = 12, HW = showW ? 100 : 0, GAP = showW ? 24 : 0, HR = 100, B = 24;
+  const H = HW + GAP + HR + B;
+  const xs = pts.map(p=>p.t);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs);
+  const X = t => L + (x1===x0 ? (W-L-R)/2 : (t-x0)/(x1-x0)*(W-L-R));
+
+  let out = "";
+  if (showW){
+    const ws = pts.filter(p=>p.w!=null).map(p=>p.w);
+    let w0 = Math.min(...ws), w1 = Math.max(...ws);
+    if (w0 === w1){ w0 -= Math.max(1, w0*.06); w1 += Math.max(1, w1*.06); }
+    const padW = (w1-w0)*.2; w0 -= padW; w1 += padW;
+    const YW = v => 8 + (1-(v-w0)/(w1-w0))*(HW-8);
+    const seq = pts.filter(p=>p.w!=null);
+    let d = "";
+    seq.forEach((p,i) => {
+      const x = X(p.t), y = YW(p.w);
+      if (!i) d += `M ${x.toFixed(1)} ${y.toFixed(1)}`;
+      else d += ` L ${x.toFixed(1)} ${YW(seq[i-1].w).toFixed(1)} L ${x.toFixed(1)} ${y.toFixed(1)}`;
+    });
+    const gy = [w0 + (w1-w0)*.15, (w0+w1)/2, w1 - (w1-w0)*.15];
+    out += gy.map(v=>`<line x1="${L}" x2="${W-R}" y1="${YW(v).toFixed(1)}" y2="${YW(v).toFixed(1)}" stroke="var(--line)" stroke-width="1"/>
+      <text x="${L-7}" y="${(YW(v)+4).toFixed(1)}" text-anchor="end" font-size="10.5" fill="var(--ink3)" font-family="IBM Plex Mono, monospace">${nf(Math.round(v*10)/10)}</text>`).join("");
+    out += `<path d="${d}" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-opacity=".55" stroke-linecap="round" stroke-linejoin="round"/>`;
+    out += seq.map((p,i)=>`<circle cx="${X(p.t).toFixed(1)}" cy="${YW(p.w).toFixed(1)}" r="${i===seq.length-1?5:3.6}"
+      fill="${i===seq.length-1?"var(--accent)":"var(--surface)"}" stroke="var(--accent)" stroke-width="2"/>`).join("");
+  }
+
+  /* one bar per SET, grouped per session — the shape of a session stays visible */
+  const smax = Math.max(1, ...pts.map(p => Math.max(0, ...p.sets)));
+  const kmax = Math.max(1, ...pts.map(p => p.sets.length));
+  const RT = HW + GAP, RB = RT + HR;
+  const slot = (W - L - R) / pts.length;
+  const barW = Math.max(2.5, Math.min(9, slot * 0.72 / kmax));
+  const gap = barW >= 5 ? 2 : 1.2;
+
+  out += `<line x1="${L}" x2="${W-R}" y1="${RB}" y2="${RB}" stroke="var(--line)" stroke-width="1"/>`;
+  out += `<text x="${L-7}" y="${RT+10}" text-anchor="end" font-size="10.5" fill="var(--ink3)" font-family="IBM Plex Mono, monospace">${ex.metric==="secs"?fmtSecs(smax):nf(smax)}</text>`;
+  out += pts.map(p => {
+    const k = p.sets.length; if (!k) return "";
+    const gw = k*barW + (k-1)*gap;
+    const gx = X(p.t) - gw/2;
+    return p.sets.map((v,i)=>{
+      const h = Math.max(v > 0 ? 1.5 : 0, v/smax*(HR-6));
+      return `<rect x="${(gx + i*(barW+gap)).toFixed(1)}" y="${(RB-h).toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}"
+        rx="${Math.min(1.8, barW/3).toFixed(1)}" fill="var(--accent)" fill-opacity="${setAlpha(i).toFixed(2)}"/>`;
+    }).join("");
+  }).join("");
+
+  out += `<text x="${L}" y="${H-6}" font-size="10.5" fill="var(--ink3)" font-family="IBM Plex Mono, monospace">${fmtDate(pts[0].date, true)}</text>
+    <text x="${W-R}" y="${H-6}" text-anchor="end" font-size="10.5" fill="var(--ink3)" font-family="IBM Plex Mono, monospace">${fmtDate(pts[pts.length-1].date, true)}</text>`;
+  out += pts.map(p=>`<rect x="${(X(p.t)-slot/2).toFixed(1)}" y="0" width="${slot.toFixed(1)}" height="${RB}" fill="transparent"
+      data-lab="${esc(fmtDayShort(p.date) + " — " + p.lab)}" data-x="${X(p.t).toFixed(1)}" data-y="${(RT-6).toFixed(1)}"/>`).join("");
+
+  const uid = "c" + Math.random().toString(36).slice(2,8);
+  const legend = Array.from({length: Math.min(kmax, 5)}, (_,i) =>
+    `<span class="lgd"><i style="background:rgba(var(--accent-rgb),${setAlpha(i).toFixed(2)})"></i>Set ${i+1}</span>`).join("");
+  return `${showW?`<div class="axlbl">Gewicht · kg totaal</div>`:""}
+    <div class="chartwrap"><div class="tip" id="tip-${uid}"></div>
+    <svg class="chart" id="svg-${uid}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Gewicht per sessie en reps per set">${out}</svg></div>
+    <div class="axlbl" style="margin-top:6px">${ex.metric==="secs"?"Seconden per set":"Reps per set"}</div>
+    <div class="legend">${legend}</div>`;
+}
+function wireCharts(){
+  root.querySelectorAll("svg.chart").forEach(svg => {
+    const tip = svg.parentElement.querySelector(".tip");
+    if (!tip) return;
+    const show = el => {
+      const box = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal;
+      const sx = box.width / vb.width;
+      tip.textContent = el.getAttribute("data-lab");
+      tip.style.left = (Number(el.getAttribute("data-x")) * sx) + "px";
+      tip.style.top  = (Number(el.getAttribute("data-y")) * sx) + "px";
+      tip.classList.add("on");
+    };
+    svg.querySelectorAll("rect[data-lab]").forEach(r => {
+      r.style.cursor = "pointer";
+      r.addEventListener("mouseenter", ()=>show(r));
+      r.addEventListener("touchstart", ()=>show(r), {passive:true});
+    });
+    svg.addEventListener("mouseleave", ()=>tip.classList.remove("on"));
+    svg.addEventListener("touchend", ()=>setTimeout(()=>tip.classList.remove("on"), 1800), {passive:true});
+  });
+}
+
+/* ---------------------------- weekly volume --------------------------- */
+function weekVolume(n){
+  const weeks = [], d = dateOf(weekStart(todayISO()));
+  d.setDate(d.getDate() - (n-1)*7);
+  for (let i=0;i<n;i++){ weeks.push(isoOf(d)); d.setDate(d.getDate()+7); }
+  const idx = {}; weeks.forEach((w,i)=> idx[w] = i);
+  const byGroup = {}; D.groups.forEach(g => byGroup[g.id] = weeks.map(()=>0));
+  const total = weeks.map(()=>0);
+  D.entries.forEach(e => {
+    const i = idx[weekStart(e.date)]; if (i === undefined) return;
+    const ex = byId(e.ex); if (!ex || !byGroup[ex.g]) return;
+    const s = setsArr(e).length;
+    byGroup[ex.g][i] += s; total[i] += s;
+    secOf(ex).forEach(g => { if (byGroup[g]) byGroup[g][i] += s * 0.5; });
+  });
+  return {weeks, byGroup, total};
+}
+function volBars(vals, weeks, max, cut, band){
+  const n = vals.length, W = 300, H = 44, gap = 2.2;
+  const bw = (W - gap*(n-1))/n;
+  const Y = v => H - v/max*(H-4);
+  /* the 12–20 band sits behind the bars, so a bar inside it reads as "in range" */
+  const bandSvg = band ? `<rect x="0" y="${Y(band[1]).toFixed(1)}" width="${W}" height="${(Y(band[0])-Y(band[1])).toFixed(1)}" fill="var(--good)" fill-opacity=".12"/>
+    <line x1="0" x2="${W}" y1="${Y(band[0]).toFixed(1)}" y2="${Y(band[0]).toFixed(1)}" stroke="var(--good)" stroke-opacity=".55" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>` : "";
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Sets per week">
+    ${bandSvg}
+    <line x1="0" x2="${W}" y1="${H-.5}" y2="${H-.5}" stroke="var(--line)" stroke-width="1"/>
+    ${vals.map((v,i)=>{
+      const h = max ? Math.max(v?2.5:0, v/max*(H-4)) : 0;
+      const partial = weeks[i] < cut;
+      return `<rect x="${(i*(bw+gap)).toFixed(1)}" y="${(H-h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}"
+        rx="1.6" fill="var(--accent)" fill-opacity="${partial?.13:(i===n-1?1:.45)}"><title>${nf(v)} ${v===1?"set":"sets"} · week van ${fmtDate(weeks[i])}${partial?" (onvolledig)":""}</title></rect>`;
+    }).join("")}
+  </svg>`;
+}
+function viewVolume(){
+  const N = 12, v = weekVolume(N);
+  const cut = weekStart(D.logStart || "2026-08-31");
+  const max = Math.max(BAND[1] + 3, ...D.groups.map(g => Math.max(...v.byGroup[g.id])));
+  const last = a => a[a.length-1];
+  const anyPartial = v.weeks.some(w => w < cut);
+  return `<div class="card panel">
+    <h3>Sets per spiergroep · ${N} weken</h3>
+    <div class="vol" style="border-bottom:1px solid var(--line)">
+      <span class="lb">Alles<small>${last(v.total)} deze week</small></span>
+      <span class="bars">${volBars(v.total, v.weeks, Math.max(1, ...v.total), cut)}</span></div>
+    ${D.groups.map(g => `<div class="vol"><span class="lb">${esc(g.name)}<small>${nf(last(v.byGroup[g.id]))} deze week</small></span>
+        <span class="bars">${volBars(v.byGroup[g.id], v.weeks, max, cut, BAND)}</span></div>`).join("")}
+    <p class="hint">Eén balk is één week, maandag tot en met zondag. De donkere balk rechts is deze week (vanaf maandag ${fmtDate(last(v.weeks))}). Alle spiergroepen delen dezelfde schaal; tik op een balk voor het aantal.
+    <br><br>De groene band is ${BAND[0]}–${BAND[1]} sets per week. Sets voor een secundaire spiergroep tellen half mee (een roeibeweging is 1 set rug en ½ set armen).
+    ${anyPartial?`<br><br>De vage balken zijn de weken vóór ${fmtDate(cut, true)}, overgezet uit je oude notitie waarin alleen je PR en je laatste sessie bewaard bleven. Daar mist van alles.`:""}</p>
+  </div>`;
+}
+
+/* ------------------------------ historie ------------------------------ */
+function viewHist(){
+  const days = {};
+  D.entries.forEach(e => { (days[e.date] = days[e.date] || []).push(e); });
+  const keys = Object.keys(days).sort().reverse();
+  if (!keys.length) return `<p class="empty">Nog geen sessies.</p>`;
+  return `<div class="section-title">Volume</div>` + viewVolume() +
+    `<div class="section-title">Trainingsdagen · ${keys.length}</div>` + keys.map(d => {
+    const rows = days[d].map(e => {
+      const ex = byId(e.ex); if (!ex) return "";
+      return `<button class="row" data-ex="${ex.id}">
+        <span class="nm">${esc(ex.name)}<small>${esc(grpName(ex.g))}</small></span>
+        <span class="pr">${hasWeight(ex)?`<b>${esc(fmtWeight(ex,e.w))}</b>`:""}<small>${setsHTML(ex,e)}</small></span>
+        <span class="arw">›</span></button>`;
+    }).join("");
+    const meta = [...new Set(days[d].map(e => (byId(e.ex)||{}).g).filter(Boolean))].map(grpName)
+      .concat(gymsIn(D.entries).length > 1 ? gymsIn(days[d]) : []).join(" · ");
+    const sets = days[d].reduce((s,e)=> s + setsArr(e).length, 0);
+    return `<div class="grp-head"><h2 style="font-size:17px">${esc(fmtDayLong(d))}</h2><div class="rule"></div>
+      <span style="font-size:11.5px;color:var(--ink3);font-family:'IBM Plex Mono',monospace">${sets} sets</span></div>
+      <div style="font-size:11.5px;color:var(--ink3);letter-spacing:.06em;text-transform:uppercase;margin:-2px 0 6px">${esc(meta)}</div>
+      <div class="card list">${rows}</div>`;
+  }).join("") + `<div style="height:24px"></div>`;
+}
+
+/* ------------------------------- inbody ------------------------------- */
+const IB = [
+  ["gewicht","Gewicht","kg"],["spiermassa","Spiermassa","kg"],["vetmassa","Vetmassa","kg"],
+  ["vetpct","Vetpercentage","%"],["bmi","BMI",""],["smi","Skeletspier-index","kg/m²"],
+  ["visc","Visceraal vet","niveau"],["bmr","Basaal metabolisme","kcal"],["score","InBody-score",""],
+  ["leeftijd","InBody-leeftijd","jaar"],["water","Lichaamswater","L"],["fasehoek","Fasehoek","°"]
+];
+const IB_COLS = {
+  gewicht:["gewicht"], spiermassa:["spiermassa"], vetmassa:["lichaamsvet massa","vetmassa"],
+  vetpct:["vetpercentage"], bmi:["bmi"], bmr:["basal metabolisme","basaal metabolisme"],
+  visc:["visceraal vetniveau"], smi:["skeletspiermassa-index","skeletspiermassa index"],
+  score:["inbody-score","inbody score"], leeftijd:["inbody leeftijd"],
+  water:["totaal lichaamswater"], fasehoek:["fasehoek geheel lichaam","fasehoek"]
+};
+const normCol = h => String(h||"").replace(/\(.*?\)/g,"").replace(/["']/g,"")
+  .normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/\s+/g," ").trim();
+function csvRows(text){
+  const rows = [];
+  let row = [], cell = "", q = false;
+  const head = text.split("\n")[0];
+  const sep = (head.match(/;/g)||[]).length > (head.match(/,/g)||[]).length ? ";" : ",";
+  for (let i=0;i<text.length;i++){
+    const c = text[i];
+    if (q){ if (c === '"'){ if (text[i+1] === '"'){ cell += '"'; i++; } else q = false; } else cell += c; }
+    else if (c === '"') q = true;
+    else if (c === sep){ row.push(cell); cell = ""; }
+    else if (c === "\n"){ row.push(cell); rows.push(row); row = []; cell = ""; }
+    else if (c !== "\r") cell += c;
+  }
+  if (cell || row.length){ row.push(cell); rows.push(row); }
+  return rows.filter(r => r.some(c => c.trim() !== ""));
+}
+function ibDate(raw){
+  const s = String(raw||"").trim();
+  let m = s.match(/^(\d{4})(\d{2})(\d{2})/); if (m) return `${m[1]}-${m[2]}-${m[3]}`;
+  m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);   if (m) return m[0];
+  m = s.match(/^(\d{2})[-\/](\d{2})[-\/](\d{4})/); if (m) return `${m[3]}-${m[2]}-${m[1]}`;
+  return null;
+}
+function importInbodyCSV(text){
+  const rows = csvRows(text);
+  if (rows.length < 2) return {added:0, skipped:0, error:"Dat bestand bevat geen meetregels."};
+  const head = rows[0].map(normCol), col = {};
+  Object.keys(IB_COLS).forEach(k => {
+    const i = head.findIndex(h => IB_COLS[k].includes(h));
+    if (i >= 0) col[k] = i;
+  });
+  const dCol = head.findIndex(h => h === "datum" || h === "date" || h.startsWith("datum"));
+  if (dCol < 0) return {added:0, skipped:0, error:"Geen datumkolom gevonden — is dit de InBody-export?"};
+  if (!Object.keys(col).length) return {added:0, skipped:0, error:"Geen bekende meetwaarden in dit bestand."};
+  const have = new Set(D.inbody.map(r => r.date));
+  let added = 0, skipped = 0;
+  rows.slice(1).forEach(r => {
+    const date = ibDate(r[dCol]);
+    if (!date || have.has(date)) { skipped++; return; }
+    const v = {};
+    Object.keys(col).forEach(k => { const n = parseNum(r[col[k]]); if (n !== null) v[k] = n; });
+    if (!Object.keys(v).length) { skipped++; return; }
+    D.inbody.push({id:"ib"+Date.now().toString(36)+added, date, v, note:"Uit InBody-export"});
+    have.add(date); added++;
+  });
+  if (added) { D.inbody.sort((a,b)=> a.date < b.date ? -1 : 1); persist(); }
+  return {added, skipped};
+}
+function viewBody(){
+  const list = D.inbody.slice().sort((a,b)=> a.date < b.date ? 1 : -1);
+  const m = IB.find(x=>x[0]===view.metric) || IB[0];
+  const pts = list.slice().reverse().filter(r => r.v[m[0]] != null)
+    .map(r => ({t:Date.parse(r.date), date:r.date, w:null, r:Number(r.v[m[0]]),
+                lab:nf(r.v[m[0]]) + (m[2]?" "+m[2]:"")}));
+  const latest = list[0], prev = list[1];
+  let head = "";
+  if (latest){
+    head = `<div class="section-title">Laatste meting · ${fmtDate(latest.date,true)}</div>
+    <div class="card panel"><div style="display:grid;grid-template-columns:1fr 1fr;gap:0 18px">
+      ${IB.filter(f=>latest.v[f[0]]!=null).map(f=>{
+        const d = prev && prev.v[f[0]] != null ? Number(latest.v[f[0]]) - Number(prev.v[f[0]]) : null;
+        return `<div class="kv"><span>${esc(f[1])}</span><span>${nf(latest.v[f[0]])}${f[2]?" "+f[2]:""}${
+          d ? ` <small style="color:${d>0?"var(--good)":"var(--ink3)"}">${d>0?"+":""}${nf(Math.round(d*100)/100)}</small>` : ""}</span></div>`;
+      }).join("")}</div></div>`;
+  }
+  return head + `
+  <div class="chips">${IB.map(f=>`<button class="chip" data-metric="${f[0]}" aria-pressed="${view.metric===f[0]}">${esc(f[1])}</button>`).join("")}</div>
+  <div class="card panel"><h3>${esc(m[1])}${m[2]?` (${esc(m[2])})`:""}</h3>
+    ${pts.length>1 ? metricChart(pts, m) : `<p class="empty">Nog te weinig metingen voor een grafiek.</p>`}</div>
+
+  <div class="card panel"><h3>InBody-export inlezen</h3>
+    <label class="filebtn">Kies een CSV van de InBody-meting
+      <small>Datums die er al in staan worden overgeslagen</small>
+      <input type="file" id="ib-csv" accept=".csv,text/csv,text/plain"></label>
+  </div>
+
+  <div class="card panel"><h3>Of handmatig invoeren</h3>
+    <div class="field txt"><label>Datum</label><input id="ib-date" type="date" value="${todayISO()}"></div>
+    <div class="sets3" style="grid-template-columns:1fr 1fr">
+      ${IB.map(f=>`<div class="field"><label>${esc(f[1])}${f[2]?` (${esc(f[2])})`:""}</label><input id="ib-${f[0]}" inputmode="decimal" placeholder="—"></div>`).join("")}
+    </div>
+    <button class="btn" id="ib-add">Meting opslaan</button>
+  </div>
+
+  <div class="card panel" style="margin-bottom:24px"><h3>Alle metingen · ${list.length}</h3>
+    ${list.map(r=>`<div class="sess"><span class="dte">${fmtDayShort(r.date)}</span>
+      <span class="val"><b>${nf(r.v.gewicht)} kg</b> <span class="num" style="color:var(--ink2)">${r.v.spiermassa?nf(r.v.spiermassa)+" spier · ":""}${r.v.vetpct?nf(r.v.vetpct)+"% vet":""}</span>
+      ${r.note?`<small>${esc(r.note)}</small>`:""}</span>
+      <button class="del" data-delib="${r.id}">×</button></div>`).join("") || `<p class="empty">Nog geen metingen.</p>`}
+  </div>`;
+}
+function metricChart(pts, m){
+  const W = 560, H = 180, L = 46, R = 12, T = 12, B = 26;
+  const xs = pts.map(p=>p.t), ys = pts.map(p=>p.r);
+  let y0 = Math.min(...ys), y1 = Math.max(...ys);
+  if (y0 === y1){ y0 -= 1; y1 += 1; }
+  const pad = (y1-y0)*.18; y0 -= pad; y1 += pad;
+  const x0 = Math.min(...xs), x1 = Math.max(...xs);
+  const X = t => L + (x1===x0 ? (W-L-R)/2 : (t-x0)/(x1-x0)*(W-L-R));
+  const Y = v => T + (1-(v-y0)/(y1-y0))*(H-T-B);
+  const gy = [y0+(y1-y0)*.15, (y0+y1)/2, y1-(y1-y0)*.15];
+  const path = pts.map((p,i)=> (i?"L":"M") + X(p.t).toFixed(1) + " " + Y(p.r).toFixed(1)).join(" ");
+  const uid = "m" + Math.random().toString(36).slice(2,8);
+  return `<div class="chartwrap"><div class="tip" id="tip-${uid}"></div>
+  <svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(m[1])} over tijd">
+    ${gy.map(v=>`<line x1="${L}" x2="${W-R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="var(--line)" stroke-width="1"/>
+      <text x="${L-7}" y="${(Y(v)+4).toFixed(1)}" text-anchor="end" font-size="10.5" fill="var(--ink3)" font-family="IBM Plex Mono, monospace">${nf(Math.round(v*10)/10)}</text>`).join("")}
+    <path d="${path}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    ${pts.map((p,i)=>`<circle cx="${X(p.t).toFixed(1)}" cy="${Y(p.r).toFixed(1)}" r="${i===pts.length-1?4.5:3}"
+      fill="${i===pts.length-1?"var(--accent)":"var(--surface)"}" stroke="var(--accent)" stroke-width="2"/>`).join("")}
+    ${pts.map(p=>`<rect x="${(X(p.t)-14).toFixed(1)}" y="0" width="28" height="${H-B}" fill="transparent"
+      data-lab="${esc(fmtDayShort(p.date) + " — " + p.lab)}" data-x="${X(p.t).toFixed(1)}" data-y="${(Y(p.r)-6).toFixed(1)}"/>`).join("")}
+    <text x="${L}" y="${H-6}" font-size="10.5" fill="var(--ink3)" font-family="IBM Plex Mono, monospace">${fmtDate(pts[0].date,true)}</text>
+    <text x="${W-R}" y="${H-6}" text-anchor="end" font-size="10.5" fill="var(--ink3)" font-family="IBM Plex Mono, monospace">${fmtDate(pts[pts.length-1].date,true)}</text>
+  </svg></div>`;
+}
+
+/* -------------------------------- data -------------------------------- */
+function viewData(){
+  const dates = D.entries.map(e=>e.date).sort();
+  const a = backupAge();
+  return `<div class="section-title">Backup</div>
+  <div class="card panel" id="syncbox">${syncBoxHTML()}</div>
+  <div class="card panel"><h3>Zelf een bestand bewaren</h3>
+    <div class="kv"><span>Laatste backup</span><span style="color:${backupDue()?"var(--accent)":"var(--good)"}">${a === null ? "nog nooit" : a === 0 ? "vandaag" : a === 1 ? "gisteren" : a + " dagen geleden"}</span></div>
+    <div class="kv"><span>Wijzigingen sinds backup</span><span>${changedSinceBackup() ? "ja" : "nee"}</span></div>
+    <button class="btn ${gh?"alt":""}" data-backup="1">Backup maken</button>
+    <p class="hint">Bewaar het bestand in Bestanden → iCloud Drive (of mail het naar jezelf). Lukt er ${BACKUP_DAYS} dagen geen backup terwijl je wel logt, dan vraagt de app erom.</p>
+  </div>
+
+  <div class="section-title">Status</div>
+  <div class="card panel">
+    <div class="kv"><span>Oefeningen</span><span>${D.exercises.length}</span></div>
+    <div class="kv"><span>Gelogde sessies</span><span>${D.entries.length}</span></div>
+    <div class="kv"><span>InBody-metingen</span><span>${D.inbody.length}</span></div>
+    <div class="kv"><span>Eerste sessie</span><span>${dates.length?fmtDate(dates[0],true):"—"}</span></div>
+    <div class="kv"><span>Laatst gewijzigd</span><span>${D.updatedAt?fmtDate(D.updatedAt.slice(0,10),true):"—"}</span></div>
+    <div class="kv"><span>Locatie</span><span>${esc(currentGym())}</span></div>
+    <div class="kv"><span>Opslag</span><span style="color:${saveFailed?"var(--accent)":"var(--good)"}">${saveFailed ? "mislukt" : persisted ? "op deze telefoon, beschermd" : "op deze telefoon"}</span></div>
+    <div class="kv"><span>Offline klaar</span><span>${navigator.serviceWorker && navigator.serviceWorker.controller ? "ja" : "nog niet"}</span></div>
+    <div class="kv"><span>App-versie</span><span>${APP_VERSION}</span></div>
+  </div>
+
+  <div class="section-title">Locaties</div>
+  <div class="card panel">
+    ${locOrder().map((g, i) => {
+      const n = daysAt(g);
+      const rm = g !== TRAVEL && gymList().length > 1;
+      return `<div class="kv locrow"><span>${esc(g)} <small style="color:var(--ink3)">· ${n} ${n===1?"sessie":"sessies"}</small></span>
+        <span class="acts">${view.armGym === g
+          ? `<button class="linkbtn" data-armgym="" style="color:var(--ink2)">Nee</button><button class="linkbtn" data-rmgym="${esc(g)}">Ja, weghalen</button>`
+          : `${rm?`<button class="linkbtn" data-armgym="${esc(g)}" style="color:var(--ink3)">Weghalen</button>`:""}
+             <button class="mv" data-locup="${esc(g)}" ${i===0?"disabled":""} aria-label="${esc(g)} omhoog">↑</button>`}</span></div>`;
+    }).join("")}
+    <p class="hint">Een sessie is één trainingsdag: alles wat je op dezelfde dag logt telt als één. Met ↑ zet je een locatie hoger in de knoppenrij. Weghalen haalt de sportschool alleen uit de keuzelijst; sessies die je er logde blijven staan.</p>
+  </div>
+
+  <div class="section-title">Export</div>
+  <div class="card panel">
+    <button class="btn alt" id="d-csv">CSV voor analyse</button>
+    <p class="hint">Voor Excel, of om met Claude naar je training te kijken: deel de backup (.json) of deze CSV in de chat.</p>
+  </div>
+
+  <div class="section-title">Terugzetten</div>
+  <div class="card panel" style="margin-bottom:24px">
+    <label class="filebtn">Backup kiezen<small>Samenvoegen met wat hier staat, of alles vervangen</small>
+      <input type="file" id="imp-file" accept=".json,application/json,text/plain"></label>
+    <div id="impbox">${incomingFrom === "file" ? importCardHTML() : ""}</div>
+    ${hasUndo() ? (view.armUndo
+      ? `<p class="hint">Wat je ná die import hebt gelogd, verdwijnt dan.</p><button class="btn ghost" data-undo="yes">Ja, zet het logboek van vóór de import terug</button><button class="linkbtn" data-undo="no">Annuleren</button>`
+      : `<button class="btn ghost" data-undo="arm">Laatste import ongedaan maken</button>`) : ""}
+  </div>`;
+}
+function csvOut(){
+  const rows = [["datum","dag","gym","spiergroep","subgroep","oefening","gewichtstype","gewicht","effectief_gewicht_kg","meting","set1","set2","set3","set4","totaal","notitie"]];
+  D.entries.slice().sort((a,b)=>a.date<b.date?-1:1).forEach(e=>{
+    const ex = byId(e.ex); if (!ex) return;
+    const s = e.sets||[];
+    rows.push([e.date, DAYL[dateOf(e.date).getDay()], e.gym||"", grpName(ex.g), subName(ex.g,ex.s), ex.name, ex.wmode,
+      e.w==null?"":e.w, e.w==null?"":effWeight(ex,e.w), ex.metric,
+      s[0]??"", s[1]??"", s[2]??"", s[3]??"", totalReps(e), e.note||""]);
+  });
+  return rows.map(r => r.map(c => {
+    const t = String(c ?? "");
+    return /[",;\n]/.test(t) ? '"' + t.replace(/"/g,'""') + '"' : t;
+  }).join(",")).join("\n");
+}
+/* ------------------------------- actions ------------------------------ */
+function readForm(ex){
+  const parse = v => ex.metric === "secs" ? parseTime(v) : parseNum(v);
+  const sets = [];
+  for (let i=1;i<=6;i++){
+    const el = document.getElementById("in-s"+i);
+    if (!el) break;
+    sets.push(parse(el.value));
+  }
+  while (sets.length && sets[sets.length-1] === null) sets.pop();
+  const wEl = document.getElementById("in-w");
+  return {
+    sets: sets.map(v => v === null ? null : v).filter(v => v !== null),
+    raw: sets,
+    w: hasWeight(ex) && wEl ? parseNum(wEl.value) : null,
+    date: (document.getElementById("in-d")||{}).value || todayISO(),
+    note: ((document.getElementById("in-n")||{}).value || "").trim()
+  };
+}
+function syncForm(ex){
+  if (!loaded) return;
+  const f = readForm(ex);
+  let cur = liveEntry(ex);
+  /* a weight alone is not a session — the weight field is pre-filled from
+     last time, so only reps may bring an entry into existence */
+  const empty = !f.sets.length;
+
+  if (!cur){
+    if (empty) return;
+    cur = {id:"e"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),
+           ex:ex.id, date:f.date, w:f.w, sets:f.sets, note:f.note, gym:currentGym()};
+    D.entries.push(cur); view.entryId = cur.id; view.wasPR = false; view.newRun = false;
+  } else {
+    if (empty){
+      dropIds([cur.id]);   /* or a later merge would bring it back */
+      D.entries = D.entries.filter(x => x.id !== cur.id);
+      view.entryId = null; persist(); refreshDetail(ex);
+      const box = document.getElementById("dt-log"); if (box) box.innerHTML = logHTML(ex);
+      return;
+    }
+    cur.date = f.date; cur.w = f.w; cur.sets = f.sets; cur.note = f.note;
+  }
+  persist();
+
+  const others = entriesFor(ex.id).filter(e => e.id !== cur.id);
+  const prevPR = prOf(ex, others);
+  const isPR = setsArr(cur).length && (!prevPR || cmpEntry(ex, cur, prevPR) > 0);
+  if (isPR && !view.wasPR) toast("Nieuw PR! 🏆");
+  view.wasPR = isPR;
+
+  refreshDetail(ex);
+  /* a filled field turns green; a new empty field appears when the last one is used */
+  for (let i=1;i<=6;i++){
+    const el = document.getElementById("in-s"+i);
+    if (el) el.classList.toggle("filled", el.value.trim() !== "");
+  }
+  const filled = f.raw.filter(v => v !== null).length;
+  const shown = document.querySelectorAll('[id^="in-s"]').length;
+  if (filled >= shown && shown < 6){
+    /* add one field; redrawing the card would swallow a tap on "Klaar" */
+    const grid = document.querySelector("#dt-log .sets3"), i = shown + 1;
+    if (grid) grid.insertAdjacentHTML("beforeend", `<div class="field"><label>Set ${i}</label>
+      <input id="in-s${i}" class="lg" inputmode="${ex.metric==="secs"?"text":"decimal"}" placeholder="${ex.metric==="secs"?"sec":"reps"}"></div>`);
+  }
+}
+function addExercise(){
+  const name = (document.getElementById("nx-name").value||"").trim();
+  if (!name) { toast("Geef de oefening een naam"); return; }
+  const g = document.getElementById("nx-g").value;
+  let s = document.getElementById("nx-s").value;
+  if (s === "__new"){
+    const label = (document.getElementById("nx-snew").value||"").trim();
+    if (!label) { toast("Geef de nieuwe subgroep een naam"); return; }
+    const grp = D.groups.find(x => x.id === g);
+    s = slug(label); grp.subs.push({id:s, name:label});
+  }
+  const on = sel => [...document.querySelectorAll(sel)].filter(b => b.getAttribute("aria-pressed") === "true");
+  const ex = {id:"x"+Date.now().toString(36), name, g, s,
+              wmode:document.getElementById("nx-w").value,
+              metric:document.getElementById("nx-m").value, note:"",
+              sec: on("[data-nxsec]").map(b => b.dataset.nxsec).filter(x => x !== g),
+              where: on("[data-nxwhere]").map(b => b.dataset.nxwhere),
+              travel: on("[data-nxtravel]").length > 0};
+  D.exercises.push(ex); persist();
+  view.ex = ex.id; view.entryId = null; render(); window.scrollTo(0,0);
+  toast("“" + name + "” toegevoegd");
+}
+function addInbody(){
+  const date = document.getElementById("ib-date").value || todayISO();
+  const v = {};
+  IB.forEach(f => { const n = parseNum(document.getElementById("ib-"+f[0]).value); if (n !== null) v[f[0]] = n; });
+  if (!Object.keys(v).length) { toast("Vul minstens één waarde in"); return; }
+  D.inbody.push({id:"ib"+Date.now().toString(36), date, v, note:""});
+  D.inbody.sort((a,b)=> a.date < b.date ? -1 : 1);
+  persist(); render(); toast("Meting opgeslagen");
+}
+function fillSubs(){
+  const sel = document.getElementById("nx-g"), sub = document.getElementById("nx-s");
+  if (!sel || !sub) return;
+  const g = D.groups.find(x => x.id === sel.value) || D.groups[0];
+  sub.innerHTML = g.subs.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join("")
+    + `<option value="__new">+ Nieuwe subgroep…</option>`;
+  toggleNewSub(); syncSecChips();
+}
+function syncSecChips(){
+  const g = (document.getElementById("nx-g")||{}).value;
+  document.querySelectorAll("[data-nxsec]").forEach(b => {
+    b.hidden = b.dataset.nxsec === g;
+    if (b.hidden) b.setAttribute("aria-pressed", "false");
+  });
+}
+function toggleNewSub(){
+  const sub = document.getElementById("nx-s"), wrap = document.getElementById("nx-snew-wrap");
+  if (sub && wrap) wrap.hidden = sub.value !== "__new";
+}
+function slug(s){
+  return (s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"") || "sub")
+    + "-" + Math.random().toString(36).slice(2,5);
+}
+function dropIds(ids){ D.dropped = [...new Set([...(D.dropped||[]), ...ids])]; }
+
+/* ------------------------------- events ------------------------------- */
+/* keep the field focused while tapping these, so the page doesn't move under the finger */
+document.addEventListener("mousedown", e => { if (e.target.closest("#done,#back,nav.tabs button")) e.preventDefault(); });
+document.addEventListener("click", e => {
+  const u = e.target.closest("#upd-go,#start-empty,#save-damaged,#gh-go,[data-imp],[data-undo]");
+  if (u){
+    if (u.id === "upd-go"){ location.reload(); return; }
+    if (u.id === "gh-go"){ ghConnect(); return; }
+    if (u.id === "start-empty"){ incoming = null; if (gh && gh.hold){ gh.hold = false; gh.known = false; saveGh(); } startWith(emptyData(), true); toast("Leeg logboek aangemaakt"); return; }
+    if (u.id === "save-damaged"){ shareFile(`gainz-beschadigd-${stamp()}.txt`, localStorage.getItem(LS_DAMAGED) || "", "text/plain"); return; }
+    if (u.dataset.undo){ if (u.dataset.undo === "yes") undoImport(); else { view.armUndo = u.dataset.undo === "arm"; render(); } return; }
+    if (u.dataset.imp){ applyImport(u.dataset.imp); return; }
+  }
+  if (!loaded) return;
+  const t = e.target.closest("[data-tab],[data-ex],[data-grp],[data-metric],[data-del],[data-delib],[data-delex],[data-saveex],[data-armdel],[data-armdelex],[data-loc],[data-showall],[data-nxsec],[data-nxwhere],[data-nxtravel],[data-exsec],[data-exwhere],[data-extravel],[data-armgym],[data-rmgym],[data-locup],[data-again],#back,#done,#nx-add,#ib-add,#gym-add,#bkbtn,#gh-now,[data-ghoff],[data-ghview],[data-backup],#d-csv");
+  if (!t) return;
+  const ex = view.ex ? byId(view.ex) : null;
+
+  if (t.dataset.armdel !== undefined)   { view.armDel = t.dataset.armdel || null; refreshDetail(ex); return; }
+  if (t.dataset.armdelex !== undefined) { view.armDelEx = t.dataset.armdelex || null; refreshDetail(ex); return; }
+  if (t.dataset.del)    {
+    if (t.dataset.del === view.entryId) view.entryId = null;
+    dropIds([t.dataset.del]);
+    D.entries = D.entries.filter(x=>x.id!==t.dataset.del);
+    view.armDel = null; persist(); render(); toast("Sessie verwijderd"); return;
+  }
+  if (t.dataset.delib)  { dropIds([t.dataset.delib]); D.inbody = D.inbody.filter(x=>x.id!==t.dataset.delib); persist(); render(); toast("Meting verwijderd"); return; }
+  if (t.dataset.delex)  {
+    const x = byId(t.dataset.delex); if (!x) return;
+    dropIds([x.id, ...D.entries.filter(e2=>e2.ex===x.id).map(e2=>e2.id)]);
+    D.exercises = D.exercises.filter(y=>y.id!==x.id);
+    D.entries = D.entries.filter(y=>y.ex!==x.id);
+    view.armDelEx = null; view.ex = null; view.entryId = null;
+    persist(); render(); toast("“"+x.name+"” verwijderd"); return;
+  }
+  if (t.dataset.saveex) {
+    const x = byId(t.dataset.saveex); if (!x) return;
+    const nm = (document.getElementById("ex-name").value||"").trim();
+    if (!nm) { toast("Naam mag niet leeg zijn"); return; }
+    x.name = nm;
+    x.note = (document.getElementById("ex-note").value||"").trim();
+    persist(); render(); toast("Opgeslagen"); return;
+  }
+  if (t.dataset.again)  {
+    if (ex) syncForm(ex);
+    view.entryId = null; view.wasPR = false; view.newRun = true;
+    const box = document.getElementById("dt-log"); if (box) box.innerHTML = logHTML(ex);
+    refreshDetail(ex); toast("Lege reeks — vul de eerste set in"); return;
+  }
+  if (t.dataset.loc)    {
+    if (t.dataset.loc === "__new"){
+      view.newGym = !view.newGym; render();
+      const f = document.getElementById("gym-new"); if (f) f.focus();
+      return;
+    }
+    D.gym = t.dataset.loc; view.newGym = false; view.showAll = false;
+    persist(); render(); return;
+  }
+  if (t.dataset.showall){ view.showAll = !view.showAll; render(); return; }
+  /* add form: chips only toggle, the form reads them on "toevoegen" */
+  if (t.dataset.nxsec || t.dataset.nxwhere || t.dataset.nxtravel){
+    t.setAttribute("aria-pressed", String(t.getAttribute("aria-pressed") !== "true")); return;
+  }
+  /* manage panel: chips save straight away */
+  if (t.dataset.exsec || t.dataset.exwhere || t.dataset.extravel){
+    if (!ex) return;
+    const on = t.getAttribute("aria-pressed") !== "true";
+    const flip = (arr, v) => on ? [...new Set([...(arr||[]), v])] : (arr||[]).filter(x => x !== v);
+    if (t.dataset.exsec)    ex.sec = flip(ex.sec, t.dataset.exsec);
+    if (t.dataset.exwhere)  ex.where = flip(ex.where, t.dataset.exwhere);
+    if (t.dataset.extravel) ex.travel = on;
+    t.setAttribute("aria-pressed", String(on));
+    persist();
+    const head = document.querySelector(".dt-head");
+    if (head){ const tmp = document.createElement("div"); tmp.innerHTML = viewExercise(ex); const nh = tmp.querySelector(".dt-head"); if (nh) head.replaceWith(nh); }
+    return;
+  }
+  if (t.dataset.locup){
+    const o = locOrder(), i = o.indexOf(t.dataset.locup);
+    if (i > 0){ [o[i-1], o[i]] = [o[i], o[i-1]]; D.locOrder = o; persist(); render(); }
+    return;
+  }
+  if (t.dataset.armgym !== undefined){ view.armGym = t.dataset.armgym || null; render(); return; }
+  if (t.dataset.rmgym){
+    const g = t.dataset.rmgym;
+    D.gyms = gymList().filter(x => x !== g);
+    D.exercises.forEach(x => { if (x.where) x.where = x.where.filter(y => y !== g); });
+    if (D.gym === g) D.gym = D.gyms[0];
+    view.armGym = null; persist(); render(); toast(g + " weggehaald"); return;
+  }
+  if (t.id === "gym-add"){
+    const n = (document.getElementById("gym-new").value||"").trim();
+    if (!n) { toast("Geef de sportschool een naam"); return; }
+    if (n.toLowerCase() === TRAVEL.toLowerCase()) { toast("Die naam is al in gebruik"); return; }
+    D.gyms = [...new Set([...gymList(), n])]; D.gym = n; view.newGym = false;
+    persist(); render(); toast(n + " toegevoegd"); return;
+  }
+  if (t.id === "done" || t.id === "back"){
+    if (ex) syncForm(ex);
+    view.ex = null; view.entryId = null; view.newRun = false; view.wasPR = false; view.armDel = null; view.armDelEx = null;
+    render(); window.scrollTo(0,0); return;
+  }
+  if (t.dataset.tab)    { if (ex) syncForm(ex); view.tab = t.dataset.tab; view.ex = null; view.entryId = null; view.newRun = false; render(); window.scrollTo(0,0); return; }
+  if (t.dataset.ex)     { view.ex = t.dataset.ex; view.entryId = null; view.newRun = false; view.wasPR = false; render(); window.scrollTo(0,0); return; }
+  if (t.dataset.grp)    { view.group = t.dataset.grp; render(); return; }
+  if (t.dataset.metric) { view.metric = t.dataset.metric; render(); return; }
+  if (t.id === "nx-add"){ addExercise(); return; }
+  if (t.id === "ib-add"){ addInbody(); return; }
+  if (t.dataset.ghoff){
+    if (t.dataset.ghoff === "yes"){ gh = null; clearTimeout(ghTimer); saveGh(); toast("Losgekoppeld. Op GitHub blijft alles staan"); }
+    view.armGh = t.dataset.ghoff === "arm"; render(); return;
+  }
+  if (t.dataset.ghview || (t.id === "bkbtn" && gh && (gh.hold || gh.error))){
+    if (ex) syncForm(ex);
+    view.tab = "data"; view.ex = null; view.entryId = null; view.newRun = false; render(); window.scrollTo(0,0); return;
+  }
+  if (t.id === "gh-now" || (t.id === "bkbtn" && gh && !saveFailed)){
+    if (gh.hold){ gh.hold = false; gh.known = false; }
+    if (gh.known && gh.sha && !changedSinceBackup()){ toast("Alles staat al op GitHub"); return; }
+    ghPush().then(() => toast(gh.hold ? "Kies hieronder wat je wilt" : gh.error ? "Bewaren op GitHub mislukt" : ghOffline ? "Geen internet — ik bewaar het later" : "Bewaard op GitHub")); return;
+  }
+  if (t.id === "bkbtn" || t.dataset.backup){ makeBackup(); return; }
+  if (t.id === "d-csv") { shareFile(`gainz-sessies-${stamp()}.csv`, csvOut(), "text/csv").then(r => { if (r !== "cancelled") toast("CSV gemaakt"); }); return; }
+});
+/* per-set saving: a field that loses focus is written away immediately */
+document.addEventListener("change", e => {
+  if (e.target.id === "imp-file"){
+    const f = e.target.files && e.target.files[0]; e.target.value = "";
+    if (f) readBackupFile(f, refreshImportBox);
+    return;
+  }
+  if (!loaded) return;
+  if (e.target.id === "in-d"){
+    const v = e.target.value || todayISO(), lb = document.getElementById("d-lbl");
+    if (lb) lb.textContent = v === todayISO() ? "Vandaag" : fmtDayShort(v);
+    const pill = e.target.closest(".datep"); if (pill) pill.classList.toggle("past", v !== todayISO());
+  }
+  if (/^in-(w|d|n|s\d)$/.test(e.target.id) && view.ex){ syncForm(byId(view.ex)); return; }
+  if (e.target.id === "nx-g") fillSubs();
+  if (e.target.id === "nx-s") toggleNewSub();
+  if (e.target.id === "ib-csv"){
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    const rd = new FileReader();
+    rd.onload = () => {
+      let r;
+      try { r = importInbodyCSV(String(rd.result)); }
+      catch(err){ toast("Kon dit bestand niet lezen"); return; }
+      if (r.error) { toast(r.error); return; }
+      render();
+      toast(r.added ? `${r.added} ${r.added===1?"meting":"metingen"} toegevoegd${r.skipped?` · ${r.skipped} overgeslagen`:""}`
+                    : "Niets nieuws — deze datums stonden er al in");
+    };
+    rd.onerror = () => toast("Kon dit bestand niet lezen");
+    rd.readAsText(f);
+  }
+});
+document.addEventListener("input", e => {
+  if (e.target.id === "q"){
+    view.q = e.target.value;
+    const p = e.target.selectionStart; render();
+    const s = document.getElementById("q"); if (s){ s.focus(); s.setSelectionRange(p,p); }
+  }
+  if (e.target.id === "nx-g") fillSubs();
+  if (e.target.id === "nx-s") toggleNewSub();
+});
+
+/* ------------------------------- start -------------------------------- */
+/* an app on the home screen can stay in memory for days. Going to the back:
+   store what is typed but not yet confirmed. Coming back on another day:
+   start fresh, or today's sets would land on the day it was left open. */
+let shownDay = todayISO();
+function storeTyped(){ if (loaded && view.ex && byId(view.ex)) syncForm(byId(view.ex)); }
+window.addEventListener("pagehide", storeTyped);
+document.addEventListener("visibilitychange", () => {
+  if (!loaded) return;
+  if (document.hidden){ storeTyped(); ghPush(); return; }
+  ghSoon(1500);
+  if (shownDay !== todayISO()){
+    shownDay = todayISO(); view.entryId = null; view.newRun = false; view.wasPR = false; dayCopy(); render();
+  } else paintBackup();
+});
+boot();
+</script>
+</body>
+</html>
